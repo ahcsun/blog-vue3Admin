@@ -65,10 +65,11 @@
                 }
                 .hc-theme-header-menu__prev,
                 .hc-theme-header-menu__next {
+                    padding: 0 6px;
                     height: 60px;
                     position: absolute;
                     top: 0;
-                    font-size: 20px;
+                    font-size: 25px;
                     cursor: pointer;
                     display: none;
                     @extend %flex-box-0;
@@ -88,7 +89,10 @@
             }
         }
         .hc-theme-container {
+            @extend %flex-def;
+            @extend %flex-box-1;
             .hc-theme-container-aside {
+                @extend %flex-box-0;
                 transition: width .3s;
                 position: relative;
                 .hc-layout-header-aside-menu-side {
@@ -106,8 +110,6 @@
                     bottom: 0px;
                     left: 0px;
                     right: 0px;
-                    @extend %flex-def;
-                    @extend %flex-dir-top;
                 }
                 .hc-theme-container-main-body {
                     position: relative;
@@ -187,6 +189,7 @@
                 align-items: center;
                 @extend %flex-box-0;
                 .btn-text {
+                    width: 41px;
                     padding: 14px 12px;
                     border-radius: 4px;
                     margin: 0px !important;
@@ -263,7 +266,6 @@
                 @extend %flex-box-1;
                 // 主体部分分为多页面控制器 和主体
                 .hc-theme-container-main-header {
-                    height: 41px;
                     @extend %flex-box-0;
                     // 多页面控制器
                     .hc-multiple-page-control-group {
@@ -280,13 +282,16 @@
                                     }
                                     .el-tabs__nav {
                                         overflow: hidden;
+                                        .el-tabs__item {
+                                            height: 39px;
+                                            line-height: 39px;
+                                        }
                                     }
                                 }
                             }
                         }
                         .hc-multiple-page-control-btn {
                             position: relative;
-                            bottom: -1px;
                             @extend %flex-box-0;
                             .el-dropdown {
                                 .el-button-group {

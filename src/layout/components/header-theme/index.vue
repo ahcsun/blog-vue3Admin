@@ -1,25 +1,12 @@
 <template>
   <div>
-    <el-tooltip
-      effect="dark"
-      :content="$t('layout.tooltip.theme')"
-      placement="bottom"
-    >
-      <el-button
-        class="hc-ml-0 hc-mr btn-text can-hover"
-        text
-        @click="dialogVisible = true"
-      >
+    <el-tooltip effect="dark" :content="$t('layout.tooltip.theme')" placement="bottom">
+      <el-button text class="btn-text can-hover" @click="dialogVisible = true">
         <hc-icon name="diamond" style="font-size: 16px" />
       </el-button>
     </el-tooltip>
-    <el-dialog
-      :title="$t('layout.tooltip.theme')"
-      width="600px"
-      v-model="dialogVisible"
-      :append-to-body="true"
-    >
-      <hc-theme-list style="margin-top: -25px" />
+    <el-dialog :title="$t('layout.tooltip.theme')" width="600px" v-model="dialogVisible">
+      <hc-theme-list />
     </el-dialog>
   </div>
 </template>

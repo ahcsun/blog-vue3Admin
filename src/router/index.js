@@ -1,13 +1,9 @@
-import {
-    createRouter,
-    createWebHashHistory
-} from "vue-router";
-
-import { constantRoutes, moduleRoutes} from './router.js'
+import { createRouter, createWebHashHistory } from "vue-router";
+import routes from "./router.js";
 
 const router = createRouter({
-    history: createWebHashHistory(),
-    routes: constantRoutes.concat(moduleRoutes)
+  history: createWebHashHistory(),
+  routes,
 });
 
 export default router;

@@ -1,216 +1,215 @@
 {
-    "code": 200,
-    "roles": [
+  "code": 200,
+  "roles": [
+    {
+      "id": "-2",
+      "pid": null,
+      "name": "项目",
+      "url": null,
+      "type": 0,
+      "icon": "folder",
+      "permissions": null,
+      "sort": 0,
+      "createDate": "2018-12-28 22:19:40",
+      "children": [
         {
-            "id": "00",
-            "pid": "0",
-            "name": "博客管理",
-            "url": null,
-            "type": 0,
-            "icon": "icon-apartment",
-            "permissions": null,
-            "sort": 0,
-            "createDate": "2018-12-28 22:19:40",
-            "parentName": null,
-            "children": [
+          "id": "1",
+          "pid": "-2",
+          "name": "博客管理系统",
+          "url": "/blog",
+          "type": 0,
+          "icon": "folder-o",
+          "permissions": null,
+          "sort": 0,
+          "createDate": "2018-12-28 22:19:40",
+          "children": [
+            {
+              "id": "2",
+              "pid": "1",
+              "children": [],
+              "name": "分析概况",
+              "url": "/home",
+              "type": 0,
+              "icon": "home",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            },
+            {
+              "id": "3",
+              "pid": "2",
+              "name": "文章管理",
+              "url": null,
+              "type": 0,
+              "icon": "folder-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:40",
+              "children": [
                 {
-                    "id": "001",
-                    "pid": "0",
-                    "children": [],
-                    "name": "分类列表",
-                    "url": "blog/category/index",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
+                  "id": "4",
+                  "pid": "3",
+                  "children": [],
+                  "name": "文章分类",
+                  "url": "/category",
+                  "type": 0,
+                  "icon": "file-o",
+                  "permissions": null,
+                  "sort": 0,
+                  "createDate": "2018-12-28 22:19:42"
                 },
                 {
-                    "id": "002",
-                    "pid": "0",
-                    "children": [],
-                    "name": "文章列表",
-                    "url": "blog/article/index",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "003",
-                    "pid": "0",
-                    "children": [],
-                    "name": "用户列表",
-                    "url": "blog/user/index",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "004",
-                    "pid": "0",
-                    "children": [],
-                    "name": "评论列表",
-                    "url": "blog/comment/index",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "005",
-                    "pid": "0",
-                    "children": [],
-                    "name": "回复列表",
-                    "url": "blog/reply/index",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
+                  "id": "5",
+                  "pid": "3",
+                  "children": [],
+                  "name": "文章列表",
+                  "url": "/article",
+                  "type": 0,
+                  "icon": "file-o",
+                  "permissions": null,
+                  "sort": 0,
+                  "createDate": "2018-12-28 22:19:42"
                 }
-            ]
-        },
-        {
-            "id": "01",
-            "pid": "1",
-            "name": "数据分析",
-            "url": null,
-            "type": 0,
-            "icon": "icon-apartment",
-            "permissions": null,
-            "sort": 0,
-            "createDate": "2018-12-28 22:19:40",
-            "parentName": null,
-            "children": [
-                {
-                    "id": "011",
-                    "pid": "1",
-                    "children": [],
-                    "name": "楼市分析",
-                    "url": "",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "022",
-                    "pid": "1",
-                    "children": [],
-                    "name": "股市分析",
-                    "url": "",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "023",
-                    "pid": "1",
-                    "children": [],
-                    "name": "基金分析",
-                    "url": "",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "024",
-                    "pid": "1",
-                    "children": [],
-                    "name": "债券分析",
-                    "url": "",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                }
-            ]
-        },
-        {
-            "id": "02",
-            "pid": "2",
-            "name": "常用网站",
-            "url": null,
-            "type": 0,
-            "icon": "icon-apartment",
-            "permissions": null,
-            "sort": 0,
-            "createDate": "2018-12-28 22:19:40",
-            "parentName": null,
-            "children": [
-                {
-                    "id": "021",
-                    "pid": "2",
-                    "children": [],
-                    "name": "国家统计局",
-                    "url": "http://www.stats.gov.cn/",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "022",
-                    "pid": "2",
-                    "children": [],
-                    "name": "中国裁判文书网",
-                    "url": "https://wenshu.court.gov.cn/",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                },
-                {
-                    "id": "023",
-                    "pid": "2",
-                    "children": [],
-                    "name": "银保监会",
-                    "url": "http://www.cbirc.gov.cn/cn/view/pages/index/index.html",
-                    "type": 0,
-                    "icon": "icon-apartment",
-                    "permissions": null,
-                    "sort": 0,
-                    "createDate": "2018-12-28 22:19:42",
-                    "parentName": null
-                }
-            ]
-        },
-        {
-            "id": "03",
-            "pid": "3",
-            "name": "社会看板",
-            "url": null,
-            "type": 0,
-            "icon": "icon-apartment",
-            "permissions": null,
-            "sort": 0,
-            "createDate": "2018-12-28 22:19:40",
-            "parentName": null,
-            "children": []
+              ]
+            },
+            {
+              "id": "6",
+              "pid": "1",
+              "children": [],
+              "name": "评论列表",
+              "url": "/comment",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            },
+            {
+              "id": "7",
+              "pid": "1",
+              "children": [],
+              "name": "站点管理",
+              "url": "/site",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            }
+          ]
         }
-    ]
+      ]
+    },
+    {
+      "id": "-3",
+      "pid": null,
+      "name": "功能",
+      "url": null,
+      "type": 0,
+      "icon": "puzzle-piece",
+      "permissions": null,
+      "sort": 0,
+      "createDate": "2018-12-28 22:19:40",
+      "children": [
+        {
+          "id": "8",
+          "pid": null,
+          "name": "访问控制",
+          "url": "/control",
+          "type": 0,
+          "icon": "folder-o",
+          "permissions": null,
+          "sort": 0,
+          "createDate": "2018-12-28 22:19:42",
+          "children": [
+            {
+              "id": "9",
+              "pid": "8",
+              "children": [],
+              "name": "用户管理",
+              "url": "/user",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            },
+            {
+              "id": "10",
+              "pid": "8",
+              "children": [],
+              "name": "角色管理",
+              "url": "/role",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            },
+            {
+              "id": "11",
+              "pid": "8",
+              "children": [],
+              "name": "权限管理",
+              "url": "/permission",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            }
+          ]
+        },
+        {
+          "id": "13",
+          "pid": null,
+          "name": "内嵌网页",
+          "url": "/iframe",
+          "type": 0,
+          "icon": "globe",
+          "permissions": null,
+          "sort": 0,
+          "createDate": "2018-12-28 22:19:40",
+          "children": [
+            {
+              "id": "14",
+              "pid": "13",
+              "children": [],
+              "name": "国家统计局",
+              "url": "http://www.stats.gov.cn/",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            },
+            {
+              "id": "15",
+              "pid": "13",
+              "children": [],
+              "name": "中国裁判文书网",
+              "url": "https://wenshu.court.gov.cn/",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            },
+            {
+              "id": "16",
+              "pid": "13",
+              "children": [],
+              "name": "银保监会",
+              "url": "http://www.cbirc.gov.cn/cn/view/pages/index/index.html",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 0,
+              "createDate": "2018-12-28 22:19:42"
+            }
+          ]
+        }
+      ]
+    }
+  ]
 }

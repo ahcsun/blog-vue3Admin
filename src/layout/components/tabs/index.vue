@@ -2,47 +2,24 @@
   <div class="hc-multiple-page-control-group">
     <div class="hc-multiple-page-control-content">
       <div class="hc-multiple-page-control-content-inner">
-        <hc-contextmenu
-          v-model:visible="contextmenuFlag"
-          :x="contentmenuX"
-          :y="contentmenuY"
-        >
-          <hc-contextmenu-list
-            :menulist="
-              tagName === '/index' ? contextmenuListIndex : contextmenuList
-            "
-            @rowClick="contextmenuClick"
-          />
+        <hc-contextmenu v-model:visible="contextmenuFlag" :x="contentmenuX" :y="contentmenuY">
+          <hc-contextmenu-list :menulist="tagName === '/index' ? contextmenuListIndex : contextmenuList" @rowClick="contextmenuClick" />
         </hc-contextmenu>
-        <el-tabs
-          class="hc-multiple-page-control"
-          :model-value="pageState.current"
-          type="card"
-          @tab-click="handleClick"
-          @tab-remove="handleTabRemove"
-          @contextmenu="handleContextmenu"
-        >
-          <el-tab-pane
-            v-for="page in pageState.opened"
-            :key="page.fullPath"
-            :label="page.meta.title || $t('layoutTab.noName')"
-            :name="page.fullPath"
-            :closable="isTabClosable(page)"
-          />
+        <el-tabs class="hc-multiple-page-control" :model-value="pageState.current" type="card" @tab-click="handleClick" @tab-remove="handleTabRemove">
+          <el-tab-pane v-for="page in pageState.opened" :key="page.fullPath"
+            :label="page.meta.title || $t('layoutTab.noName')" :name="page.fullPath" :closable="isTabClosable(page)" />
         </el-tabs>
       </div>
     </div>
     <div class="hc-multiple-page-control-btn">
-      <el-dropdown
-        size="large"
-        split-button
-        @click="pageStore.closeAll"
-        placement="bottom-end"
-        @command="(command) => handleControlItemClick(command)"
-      >
+      <el-dropdown size="large" split-button @click="pageStore.closeAll" @command="(command) => handleControlItemClick(command)">
         <hc-icon name="times-circle" />
         <template #dropdown>
           <el-dropdown-menu>
+            <el-dropdown-item command="refresh">
+              <hc-icon name="refresh" class="hc-mr-10" />
+              刷新
+            </el-dropdown-item>
             <el-dropdown-item command="left">
               <hc-icon name="arrow-left" class="hc-mr-10" />
               关闭左侧
@@ -69,11 +46,11 @@ import { pageState, pageStore } from "@/store/modules/page.js";
 import { useRouter } from 'vue-router'
 import { ElMessage } from 'element-plus'
 
-const router = useRouter()
+const router = useRouter();
 
 // 异步导入组件
-const HcContextmenu = defineAsyncComponent(()=> import("../contextmenu/index.vue"))
-const HcContextmenuList = defineAsyncComponent(()=> import("../contextmenu/components/contentmenuList/index.vue"))
+const HcContextmenu = defineAsyncComponent(() => import("../contextmenu/index.vue"))
+const HcContextmenuList = defineAsyncComponent(() => import("../contextmenu/components/contentmenuList/index.vue"))
 
 var contextmenuFlag = ref(false),
   contentmenuX = ref(0),
@@ -94,8 +71,8 @@ var contextmenuFlag = ref(false),
  * @param {String} command 事件类型
  */
 const contextmenuClick = (command) => {
-    handleControlItemClick(command, this.tagName);
-  },
+  handleControlItemClick(command, tagName.value);
+},
   /**
    * @description 接收点击 tab 标签的事件
    * @param {object} tab 标签
@@ -125,10 +102,10 @@ const contextmenuClick = (command) => {
     if (flag) {
       event.preventDefault();
       event.stopPropagation();
-      contentmenuX = event.clientX;
-      contentmenuY = event.clientY;
-      tagName = target.getAttribute("aria-controls").slice(5);
-      contextmenuFlag = true;
+      contentmenuX.value = event.clientX;
+      contentmenuY.value = event.clientY;
+      tagName.value = target.getAttribute("aria-controls").slice(5);
+      contextmenuFlag.value = true;
     }
   },
   /**
@@ -139,7 +116,7 @@ const contextmenuClick = (command) => {
     return page.name !== "index";
   },
   handleTabRemove = (tagName) => {
-     pageStore.close(tagName)
+    pageStore.close(tagName)
   },
   /**
    * @description 接收点击关闭控制上选项的事件
@@ -151,13 +128,13 @@ const contextmenuClick = (command) => {
     const params = { pageSelect: tagName };
     switch (command) {
       case "refresh":
-        // this.$router.push({ name: "refresh" });
+        router.push({ name: "refresh" });
         break;
       case "left":
-        pageStore.closeDirection(params,'left');
+        pageStore.closeDirection(params, 'left');
         break;
       case "right":
-        pageStore.closeDirection(params,'right');
+        pageStore.closeDirection(params, 'right');
         break;
       case "all":
         pageStore.closeAll();

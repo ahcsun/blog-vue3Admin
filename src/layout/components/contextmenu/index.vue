@@ -20,7 +20,7 @@ const { visible, x, y } = defineProps({
     default: 0,
   },
 });
-const $emit = defineEmits(["visible"]),
+const emit = defineEmits(["update:visible"]),
   contextmenu = ref(null);
 
 const style = computed(() => {
@@ -39,7 +39,7 @@ const style = computed(() => {
       return visible;
     },
     set: (newVal) => {
-      $emit("update:visible", newVal);
+      emit("update:visible", newVal);
     },
   });
 

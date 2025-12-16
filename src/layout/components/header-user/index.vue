@@ -1,17 +1,13 @@
 <template>
   <el-dropdown size="small" class="hc-mr">
-    <span class="btn-text">{{
-      userState.info.nickname
-        ? `${$t("layout.hello")} ${userState.info.nickname}`
-        : "login"
-    }}</span>
+    <span class="btn-text">{{ userState.info.username ? `${$t("layout.hello")} ${userState.info.username}` : "login" }}</span>
     <template #dropdown>
       <el-dropdown-menu>
         <el-dropdown-item @click="logOff">
           <hc-icon name="power-off" class="hc-mr-5" />
           {{ $t("layout.logout") }}
         </el-dropdown-item>
-        <!-- <el-dropdown-item @click.native="resetPassword">
+        <!-- <el-dropdown-item @click="resetPassword">
           <hc-icon name="key" class="hc-mr-5"/>
           {{$t('layout.updatePassword')}}
         </el-dropdown-item> -->
@@ -23,6 +19,7 @@
 
 <script setup >
 import { userState, userStore } from "@/store/modules/user.js";
+
 /**
  * @description 登出
  */
@@ -31,4 +28,5 @@ const logOff = () => {
     confirm: true,
   });
 };
+
 </script>

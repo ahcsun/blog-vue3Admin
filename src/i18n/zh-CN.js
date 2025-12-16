@@ -75,6 +75,7 @@ t.layout.tooltip.theme = '主题'
 t.layout.tooltip.search = '搜索'
 t.layout.search = {}
 t.layout.search.placeholder = '搜索页面'
+t.layout.search.tip = '你可以使用快捷键 {open} 唤醒搜索面板，按 {close} 关闭'
 t.layout.search.tip1 = '您可以使用快捷键'
 t.layout.search.tip2 = '唤醒搜索面板，按'
 t.layout.search.tip3 = '关闭。'
@@ -96,7 +97,7 @@ t.notFound.home = '首页'
 
 t.login = {}
 t.login.language = '语言'
-t.login.motto = '时间是一切财富中最宝贵的财富'
+t.login.motto = '时间是一切财富中最宝贵的财富。'
 t.login.form = {}
 t.login.form.placeholderUsername = '用户名'
 t.login.form.placeholderPassword = '密码'

@@ -1,12 +1,9 @@
 import { reactive, readonly } from 'vue';
-
 import { ElMessageBox, ElMessage } from 'element-plus'
 
 import util from '@/libs/util.js'
 import { removeRouter } from './permission'
-import {
-    sysMenuService
-} from '@/API/system.js'
+import { sysMenuService } from '@/API/system.js'
 import router from '@/router'
 
 import { themeStore } from "./theme.js"
@@ -69,13 +66,13 @@ function login({ token }) {
     async function logout() {
         // 删除cookie
         util.cookies.removeCookie('token')
-            // 清空 vuex 用户信息
-        await set({})
-            //  清空动态添加的路由
+        // 清空 vuex 用户信息
+        set({})
+        //  清空动态添加的路由
         removeRouter()
-            // 清空权限数据
+        // 清空权限数据
         clearRoles()
-            // 跳转路由
+        // 跳转路由
         router.push({ name: 'login' })
     }
     // 判断是否需要确认
@@ -118,9 +115,9 @@ function clearRoles() {
     // 加载主题
     await themeStore.load();
     // 加载页面过渡效果设置
-    await transtionStore.load()
+    await transtionStore.load();
     // 持久化数据加载侧边栏配置
-    await menuStore.asideLoad();
+    await menuStore.asideCollapseLoad();
   };
 
 export const userStore = {

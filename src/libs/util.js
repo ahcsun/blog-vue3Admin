@@ -29,6 +29,41 @@ util.open = function (url) {
   document.body.removeChild(document.getElementById('hcadmin-link-temp'))
 }
 
+//得到地址中的域名
+util.getDomainName = function(url) {
+  try {
+    return new URL(url).hostname.replace(/^www\./, '').split('.')[0]
+  } catch {
+    return url.match(/(?:www\.)?([^\.]+)\./)?.[1] || null
+  }
+}
+
+/**
+ * 格式化时间
+ * @param {*} fmt
+ * @param {*} date
+ * @returns
+ */
+util.dateFormat = (fmt, date) => {
+	let ret
+	const opt = {
+		'Y+': date.getFullYear().toString(), // 年
+		'm+': (date.getMonth() + 1).toString(), // 月
+		'd+': date.getDate().toString(), // 日
+		'H+': date.getHours().toString(), // 时
+		'M+': date.getMinutes().toString(), // 分
+		'S+': date.getSeconds().toString(), // 秒
+		// 有其他格式化字符需求可以继续添加，必须转化成字符串
+	}
+	for (let k in opt) {
+		ret = new RegExp('(' + k + ')').exec(fmt)
+		if (ret) {
+			fmt = fmt.replace(ret[1], ret[1].length == 1 ? opt[k] : opt[k].padStart(ret[1].length, '0'))
+		}
+	}
+	return fmt
+}
+
 util.formatTime = (value) => {
   if (!value) {
     return "";
@@ -84,4 +119,31 @@ util.thousands = (num) => {
   return str.replace(reg, "$1,");
 }
 
+//将节点数据转化为平面对象
+util.flattenTree = (nodes, pid = null) => {
+  var result = [];
+  for (const node of nodes) {
+    // 1. 创建新节点，排除 `children` 属性，添加 `pid`
+    const { children, ...newNode } = node;
+    result.push({ ...newNode, pid });
+
+    // 2. 如果当前节点有子节点，则递归处理子节点
+    if (children && children.length > 0) {
+      // 3. 将子节点的扁平化结果合并到当前结果中
+      const childNodes = util.flattenTree(children, node.id || node.meta.menuId);
+      result = result.concat(childNodes);
+    }
+  }
+  return result;
+}
+
+//将字符串 /str /str/a 转成 str, str-a
+util.transformPath = (path) => {
+  return path
+    .replace(/^\//, '') // 移除开头的斜杠
+    .replace(/\//g, '-') // 将斜杠替换为横杠
+    .toLowerCase(); // 转为小写（可选）
+}
+
+window.transformPath = util.transformPath
 export default util

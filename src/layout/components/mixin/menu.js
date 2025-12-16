@@ -3,13 +3,13 @@ import util from '@/libs/util.js'
 import { pageState } from "@/store/modules/page.js"
 import { ElMessage } from 'element-plus'
 
-export function handleMenuSelect(index) {
-    if (`/${index}` === pageState.current) return;
-    if (/^hc-menu-empty-\d+$/.test(index) || index === undefined) {
+export function handleMenuSelect(path) {
+    if (path === pageState.current) return;
+    if (/^hc-menu-empty-\d+$/.test(path) || path === undefined) {
         ElMessage.warning('临时菜单')
-    } else if (/^https:\/\/|http:\/\//.test(index)) {
-        util.open(index)
+    } else if (/^https:\/\/|http:\/\//.test(path)) {
+        util.open(path)
     } else {
-        router.push({ name: index })
+        router.push({ path })
     }
 }

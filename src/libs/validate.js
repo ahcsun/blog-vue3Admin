@@ -160,8 +160,14 @@ export function isPhone(s) {
 
 /**
  * URL地址
- * @param {*} s
+ * @param {*} str
  */
-export function isURL(s) {
-  return /^http[s]?:\/\/.*/.test(s)
+export function isURL(str) {
+  if (!str) return false;
+  try {
+    new URL(str);
+    return true;
+  } catch {
+    return /^(https?:\/\/|\/\/)/.test(str);
+  }
 }

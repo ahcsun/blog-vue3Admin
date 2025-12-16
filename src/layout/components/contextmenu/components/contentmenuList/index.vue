@@ -22,14 +22,14 @@ defineProps({
   },
 });
 
-const $emit = defineEmits("rowClick")
+const emit = defineEmits(["rowClick"])
 
 const rowClick = (event) => {
   let target = event.target;
   while (!target.dataset.value) {
     target = target.parentNode;
   }
-  $emit("rowClick", target.dataset.value);
+  emit("rowClick", target.dataset.value);
 };
 </script>
 

@@ -6,13 +6,24 @@
       <el-button size="small" type="primary" @click="emit('confirm'); visible = false">确认</el-button>
     </div>
     <template #reference>
-      <el-button @click="visible = true">删除</el-button>
+      <el-button :disabled="isDisabled" :size="props.size" @click="visible = true">删除</el-button>
     </template>
   </el-popover>
 </template>
 
 <script setup>
 import { ref } from 'vue'
+const props = defineProps({
+    size: {
+        type: String,
+        default: 'default'
+    },
+    isDisabled : {
+      type: Boolean,
+      default: false
+    }
+})
+
 var visible = ref(false);
 const emit = defineEmits(['confirm']);
 

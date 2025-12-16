@@ -1,7 +1,7 @@
 import { reactive, readonly } from 'vue';
 import setting from '@/setting.js'
 import util from '@/libs/util.js'
-import { cloneDeep, uniq, get } from 'lodash'
+import { get } from 'lodash'
 import router from '@/router'
 
 // 判定是否需要缓存
@@ -23,14 +23,13 @@ const state = reactive({
 export const pageState = readonly(state);
 
 /**
-     * @class opened
-     * @description 新增一个 tag (打开一个页面)
-     * @param {Object} context
-     * @param {Object} payload new tag info
-     */
+ * @description 新增一个 tag (打开一个页面)
+ * @param {Object} context
+ * @param {Object} payload new tag info
+ */
 function add ({ tag, params, query, fullPath }) {
     // 设置新的 tag 在新打开一个以前没打开过的页面时使用
-    const newTag = tag
+    var newTag = tag
     newTag.params = params || newTag.params
     newTag.query = query || newTag.query
     newTag.fullPath = fullPath || newTag.fullPath
@@ -42,12 +41,12 @@ function add ({ tag, params, query, fullPath }) {
     opened2db()
 }
 
+
 /**
  * @description 打开一个新的页面
  * @param {Object} context
  * @param {Object} payload 从路由钩子的 to 对象上获取 { name, params, query, fullPath, meta } 路由信息
  */
-
 function open({ name, params, query, fullPath }) {
     // 已经打开的页面
     const opened = state.opened
@@ -79,16 +78,15 @@ function open({ name, params, query, fullPath }) {
             })
         }
     }
-    // 如果这个页面需要缓存 将其添加到缓存设置
-    // if (isKeepAlive({ meta })) keepAlivePush(name)
     // 设置当前的页面
     currentSet(fullPath)
 }
 
+
 /**
-     * @description 确认已经加载多标签页数据
-     * @param {Object} context
-     */
+ * @description 确认已经加载多标签页数据
+ * @param {Object} context
+ */
 function isLoaded () {
     if (state.openedLoaded) return Promise.resolve()
     return new Promise(resolve => {
@@ -100,21 +98,19 @@ function isLoaded () {
 
 
 /**
- * @class opened
  * @description 从持久化数据载入标签页列表
  * @param {Object} context
  */
 async function openedLoad () {
     // store 赋值
-    const value = await util.db.get('page-opened', 'json', '{}')
+    const value = await util.db.get('page-opened', 'json', '[]')
     // 在处理函数中进行数据优化 过滤掉现在已经失效的页签或者已经改变了信息的页签
     // 以 fullPath 字段为准
     // 如果页面过多的话可能需要优化算法
     // valid 有效列表 1, 1, 0, 1 => 有效, 有效, 失效, 有效
     const valid = []
     // 处理数据
-    state.opened =  value
-        .map(opened => {
+    state.opened = value.map(opened => {
         // 忽略首页
         if (opened.fullPath === '/index') {
             valid.push(1)
@@ -127,13 +123,13 @@ async function openedLoad () {
         // 返回合并后的数据 新的覆盖旧的
         // 新的数据中一般不会携带 params 和 query, 所以旧的参数会留存
         return Object.assign({}, opened, find)
-        })
-        .filter((opened, index) => valid[index] === 1)
+        }).filter((opened, index) => valid[index] === 1)
     // 标记已经加载多标签页数据 https://github.com/d2-projects/d2-admin/issues/201
     state.openedLoaded = true
     // 根据 opened 数据生成缓存设置
     keepAliveRefresh()
 }
+
 
  /**
  * 将 opened 属性赋值并持久化 在这之前请先确保已经更新了 state.opened
@@ -144,6 +140,7 @@ function opened2db () {
    util.db.set('page-opened', JSON.stringify(state.opened))
 }
 
+
 /**
  * @description 设置当前激活的页面 fullPath
  * @param {Object} state state
@@ -153,15 +150,15 @@ function currentSet(fullPath) {
     state.current = fullPath
 }
 
+
 /**
-     * @class opened
-     * @description 更新页面列表上的某一项
-     * @param {Object} context
-     * @param {Object} payload { index, params, query, fullPath } 路由信息
-     */
+ * @description 更新页面列表上的某一项
+ * @param {Object} context
+ * @param {Object} payload { index, params, query, fullPath } 路由信息
+ */
 function openedUpdate ({ index, params, query, fullPath }) {
     // 更新页面列表某一项
-    const page = state.opened[index]
+    var page = state.opened[index]
     page.params = params || page.params
     page.query = query || page.query
     page.fullPath = fullPath || page.fullPath
@@ -169,16 +166,16 @@ function openedUpdate ({ index, params, query, fullPath }) {
     // 持久化
     opened2db()
  }
+ 
 
- /**
- * @class opened
+/**
  * @description 关闭一个 tag (关闭一个页面)
  * @param {Object} context
  * @param {Object} payload { tagName: 要关闭的标签名字 }
-*/
+ */
 async function close (tagName) {
     // 预定下个新页面
-    let newPage = {}
+    var newPage = {}
     const isCurrent = state.current === tagName
     // 如果关闭的页面就是当前显示的页面
     if (isCurrent) {
@@ -200,7 +197,7 @@ async function close (tagName) {
       state.opened.splice(index, 1)
     }
     // 持久化
-    await opened2db()
+    opened2db()
     // 决定最后停留的页面
     if (isCurrent) {
       const { name = 'index', params = {}, query = {} } = newPage
@@ -209,12 +206,12 @@ async function close (tagName) {
     }
 }
 
- /**
-     * @class opened
-     * @description 关闭当前标签左边的标签
-     * @param {Object} context
-     * @param {Object} payload { pageSelect: 当前选中的tagName }
-     */
+
+/**
+ * @description 关闭当前标签左边的标签
+ * @param {Object} context
+ * @param {Object} payload { pageSelect: 当前选中的tagName }
+ */
 async function closeDirection ( { pageSelect } = {}, direction) {
     const pageAim = pageSelect || state.current
     let currentIndex = 0
@@ -244,6 +241,7 @@ async function closeDirection ( { pageSelect } = {}, direction) {
     if (router.currentRoute.value.fullPath !== pageAim) await router.push(pageAim)
 }
 
+
 /**
  * @description 关闭所有 tag
  * @param {Object} context
@@ -265,8 +263,8 @@ async function closeAll() {
     }
 }
 
+
 /**
- * @class keepAlive
  * @description 从已经打开的页面记录中更新需要缓存的页面记录
  * @param {Object} state state
  */
@@ -274,13 +272,14 @@ function keepAliveRefresh () {
     state.keepAlive = state.opened.filter(item => isKeepAlive(item)).map(e => e.name)
 }
 
+
 /**
  * @description 删除一个页面的缓存设置
  * @param {Object} state state
  * @param {String} name name
  */
 function keepAliveRemove (name) {
-    const list = cloneDeep(state.keepAlive)
+    const list = [ ...state.keepAlive ];
     const index = list.findIndex(item => item === name)
     if (index !== -1) {
         list.splice(index, 1)
@@ -288,19 +287,20 @@ function keepAliveRemove (name) {
     }
 }
 
+
 /**
  * @description 增加一个页面的缓存设置
  * @param {Object} state state
  * @param {String} name name
  */
 function keepAlivePush(name) {
-    const keep = cloneDeep(state.keepAlive)
+    const keep = [ ...state.keepAlive ]
     keep.push(name)
     state.keepAlive = keep
 }
 
+
 /**
- * @class pool
  * @description 保存 pool (候选池)
  * @param {Object} state state
  * @param {Array} routes routes
@@ -323,11 +323,14 @@ function keepAlivePush(name) {
     state.pool = pool
 }
 
+
 export const pageStore = {
+    pageState,
     open,
     init,
     close,
     closeDirection,
     closeAll,
-    openedLoad
+    openedLoad,
+    isLoaded
 }

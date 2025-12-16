@@ -1,4 +1,11 @@
 // markdown 样式补丁
+.toolbar-wrap {
+    width: 100%;
+}
+.w-e-full-screen-container {
+  z-index: 9999;
+}
+
 .markdown-body {
     ul {
         list-style: disc;

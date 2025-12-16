@@ -9,11 +9,28 @@
         }
     }
 }
-
 .el-menu--horizontal {
     border-bottom: none !important;
 }
 
 .el-tabs__item:focus.is-active.is-focus:not(:active) {
     box-shadow: none !important;
+}
+
+.el-message--error .el-message__content {
+  white-space: pre-wrap;
+  line-height: 20px;
+}
+
+.el-dialog {
+  .el-dialog__header {
+    border-bottom: 1px solid #e8e8e8;
+    padding: 15px 20px;
+    margin-right: 0;
+    background-color: rgb(250, 250, 250);
+  }
+  .el-dialog__footer {
+    padding-top: 20px;
+    border-top: 1px solid #e8e8e8;
+  }
 }

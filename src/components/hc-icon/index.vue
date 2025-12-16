@@ -7,7 +7,7 @@ import './font-awesome-4.7.0/css/font-awesome.min.css'
 defineProps({
   name: {
       type: String,
-      required: false,
+      required: true,
       default: 'font-awesome'
     }
 })

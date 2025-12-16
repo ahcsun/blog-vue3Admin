@@ -5,7 +5,6 @@
 </template>
 
 <script setup>
-import './iconfont'
 import { computed } from '@vue/runtime-core'
 const props = defineProps({
     name: {

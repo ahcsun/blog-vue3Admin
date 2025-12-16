@@ -1,31 +1,47 @@
 <template>
   <div class="hc-container-full">
     <div v-if="$slots.header" class="hc-container-full__header" ref="header">
-      <slot name="header"/>
+      <slot name="header" />
     </div>
     <div class="hc-container-full__body" ref="body">
-      <slot/>
+      <slot />
     </div>
     <div v-if="$slots.footer" class="hc-container-full__footer" ref="footer">
-      <slot name="footer"/>
+      <slot name="footer" />
     </div>
   </div>
 </template>
 
 <script setup>
-import scroll from './mixins/normal'
-export default {
-  name: 'hc-container-full',
-  mixins: [
-    scroll
-  ],
-  mounted () {
-    // 增加滚动事件监听
-    this.addScrollListener()
+import { onMounted, onBeforeUnmount } from "vue";
+import { useScroll } from "./mixins/normal.js";
+
+// 定义 props
+const props = defineProps({
+  scrollDelay: {
+    type: Number,
+    required: false,
+    default: 10,
   },
-  beforeDestroy () {
-    // 移除滚动事件监听
-    this.removeScrollListener()
-  }
-}
+});
+
+// 定义 emits
+const emit = defineEmits(["scroll"]);
+
+// 使用滚动功能
+const { body, addScrollListener, removeScrollListener, scrollToTop } = useScroll(props, emit);
+
+// 暴露方法
+defineExpose({
+  scrollToTop,
+});
+
+// 生命周期
+onMounted(() => {
+  addScrollListener();
+});
+
+onBeforeUnmount(() => {
+  removeScrollListener();
+});
 </script>

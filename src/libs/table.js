@@ -21,7 +21,7 @@ export default class TableUtilRef {
 		this.inputRef = ref(null)
 		this.oldName = ''
 		this.addOrUpdateVisible = ref(false)
-		this.addOrUpdate = ref(null)
+		this.addOrUpdateRef = ref(null)
 		this.loading = ref(false)
 	}
 	/**
@@ -30,10 +30,10 @@ export default class TableUtilRef {
 	 * @param {*} params
 	 * @memberof TableUtilRef
 	 */
-	async addOrUpdateHandle(params) {
-		this.addOrUpdateVisible.value = true
-		await nextTick()
-		this.addOrUpdate.value.init(params)
+	async addOrUpdateHandle(params, options) {
+		this.addOrUpdateVisible.value = true;
+		await nextTick();
+		this.addOrUpdateRef.value.init(params, options || {})
 	}
 
 	/**
@@ -131,19 +131,11 @@ export default class TableUtilRef {
 		}
 	}
 
-	statusFilter = (status) => {
-		const statusMap = {
-			0: "danger",
-			1: "success",
-		};
+	statusFilter = (status, statusMap = { 0: "danger", 1: "success" }) => {
 		return statusMap[status];
 	}
 
-	statusFilterText = (status) => {
-		const statusMap = {
-			0: "隐藏",
-			1: "正常",
-		};
+	statusFilterText = (status, statusMap = { 0: "隐藏", 1: "正常" }) => {
 		return statusMap[status];
 	}
 }

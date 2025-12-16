@@ -3,7 +3,7 @@
     effect="dark"
     :content="active ? $t('layout.tooltip.fullscreenActive') : $t('layout.tooltip.fullscreen')"
     placement="bottom">
-    <el-button class="hc-mr btn-text can-hover" type="text" @click="toggle">
+    <el-button class="hc-mr btn-text can-hover" text  @click="toggle">
       <hc-icon v-if="active" name="compress"/>
       <hc-icon v-else name="arrows-alt" style="font-size: 16px"/>
     </el-button>

@@ -1,5 +1,5 @@
 <template>
-  <el-table size="mini" :data="themeState.list" v-bind="{ showHeader: false, border: true }">
+  <el-table size="small" :data="themeState.list" v-bind="{ showHeader: false, border: true }">
     <el-table-column prop="title" align="center" />
     <el-table-column width="120">
       <template #default="{ row }">

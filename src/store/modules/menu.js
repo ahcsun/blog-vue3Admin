@@ -1,9 +1,7 @@
-import {
-    readonly,
-    reactive,
-} from 'vue'
+import { readonly, reactive, } from 'vue'
 import util from '@/libs/util.js'
 import setting from '@/setting.js'
+import staticMenu from "@/menu/index.js"
 
 // 创建默认的相应数据
 const state = reactive({
@@ -23,7 +21,7 @@ export const menuState = readonly(state)
  * 设置侧边栏展开或者收缩
  * @param {Boolean} collapse is collapse
  */
-export async function asideCollapseSet(collapse) {
+async function asideCollapseSet(collapse) {
     return new Promise(async resolve => {
         // store 赋值
         state.asideCollapse = collapse
@@ -36,7 +34,7 @@ export async function asideCollapseSet(collapse) {
 /**
  * 切换侧边栏展开和收缩
  */
-export async function asideCollapseToggle() {
+async function asideCollapseToggle() {
     return new Promise(async resolve => {
         // store 赋值
         state.asideCollapse = !state.asideCollapse
@@ -49,7 +47,7 @@ export async function asideCollapseToggle() {
 /**
  * 从持久化数据读取侧边栏展开或者收缩
  */
-export async function asideCollapseLoad() {
+async function asideCollapseLoad() {
     return new Promise(async resolve => {
         // store 赋值
         state.asideCollapse = await util.db.get('menu-asideCollapse', 'boolean', setting.menu.asideCollapse)
@@ -77,9 +75,9 @@ export async function asideCollapseLoad() {
     }
     menuArray.forEach(step)
     return dict
-  }
+}
 
-  /**
+/**
  * 删除无用的 children 字段以及精简数据
  * @param {Array} menuArray 后台返回的菜单格式
  * @param {Array} routeNameDict renrenMenuToRouteDict 生成的菜单名称和 id 的对照表
@@ -90,24 +88,15 @@ function menuToMenu(menuArray, routeNameDict, routePathDict) {
         children: menu.children.map(e => transform(e))
       } : {},
       id: menu.id,
+      pid: menu.pid,
       icon: menu.icon,
       meta: {
           title: menu.name,
       },
-      name: routeNameDict[menu.id],
-      path: routeNameDict[menu.id]
+      ...(routeNameDict[menu.id] && { name: routeNameDict[menu.id] }),
+      ...(routePathDict[menu.id] && { path: routePathDict[menu.id] })
     })
     return menuArray.map(e => transform(e))
-  }
-
-/**
- * 持久化数据加载侧边栏设置
- * @param {Object} context
- */
-async function asideLoad () {
-    const asideCollapse = await util.db.get('menu-asideCollapse', 'boolean');
-    state.asideCollapse = asideCollapse !== '' ? asideCollapse : setting.menu.asideCollapse
-    // state.asideTransition = menu.asideTransition !== undefined ? menu.asideTransition : setting.menu.asideTransition
 }
 
 /**
@@ -116,7 +105,19 @@ async function asideLoad () {
  */
 function headerSet(menu) {
     // store 赋值
-    state.header = menu
+    state.header = [
+        {   
+            id: 'static_index_1',
+            name: 'index',
+            path: '/index',
+            icon: 'home',
+            meta: {
+                title: '首页',
+            }
+        },
+        ...menu,
+        ...staticMenu,
+    ];
 }
 /**
  * @description 设置侧边栏菜单
@@ -124,12 +125,15 @@ function headerSet(menu) {
  */
 function asideSet(menu) {
     // store 赋值
-    state.aside = menu
+    state.aside = menu;
 }
 
 export const menuStore = {
+    asideCollapseSet,
+    asideCollapseToggle,
+    asideCollapseLoad,
+    headerSet,
     asideSet,
-    asideLoad,
     menuToMenu,
     menuToRouteDict,
 }

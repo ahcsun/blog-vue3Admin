@@ -106,7 +106,7 @@
                     }
                 }
                 &.is-active {
-                    color: $theme-header-item-color-active;
+                    color: $theme-header-item-color-active !important;
                     background: $theme-header-item-background-color-active;
                     i.fa {
                         color: inherit;

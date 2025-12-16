@@ -9,7 +9,7 @@ export const sysAccountService = {
      */
     login(data) {
         return request({
-            url: '/admin/login',
+            url: '/login',
             method: 'post',
             data,
         })
@@ -19,7 +19,7 @@ export const sysAccountService = {
      */
     getInfo() {
         return request({
-            url: '/admin/userInfo',
+            url: '/userInfo',
             method: 'get'
         })
     }
