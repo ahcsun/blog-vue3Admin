@@ -11,7 +11,7 @@ export const constantRoutes = [
     meta: {
       title: "登录",
     },
-    component: () => import("@/views/system/login/index.vue"),
+    component: () => import("@/views/system/login/index02.vue"),
   },
 ];
 

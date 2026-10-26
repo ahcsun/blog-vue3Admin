@@ -20,7 +20,7 @@
           "type": 0,
           "icon": "folder-o",
           "permissions": null,
-          "sort": 0,
+          "sort": 1,
           "createDate": "2018-12-28 22:19:40",
           "children": [
             {
@@ -30,34 +30,22 @@
               "name": "分析概况",
               "url": "/home",
               "type": 0,
-              "icon": "home",
+              "icon": "file-o",
               "permissions": null,
-              "sort": 0,
+              "sort": 1,
               "createDate": "2018-12-28 22:19:42"
             },
             {
               "id": "3",
-              "pid": "2",
+              "pid": "1",
               "name": "文章管理",
               "url": null,
               "type": 0,
               "icon": "folder-o",
               "permissions": null,
-              "sort": 0,
+              "sort": 2,
               "createDate": "2018-12-28 22:19:40",
               "children": [
-                {
-                  "id": "4",
-                  "pid": "3",
-                  "children": [],
-                  "name": "文章分类",
-                  "url": "/category",
-                  "type": 0,
-                  "icon": "file-o",
-                  "permissions": null,
-                  "sort": 0,
-                  "createDate": "2018-12-28 22:19:42"
-                },
                 {
                   "id": "5",
                   "pid": "3",
@@ -67,7 +55,19 @@
                   "type": 0,
                   "icon": "file-o",
                   "permissions": null,
-                  "sort": 0,
+                  "sort": 1,
+                  "createDate": "2018-12-28 22:19:42"
+                },
+                {
+                  "id": "4",
+                  "pid": "3",
+                  "children": [],
+                  "name": "文章分类",
+                  "url": "/category",
+                  "type": 0,
+                  "icon": "file-o",
+                  "permissions": null,
+                  "sort": 2,
                   "createDate": "2018-12-28 22:19:42"
                 }
               ]
@@ -76,25 +76,74 @@
               "id": "6",
               "pid": "1",
               "children": [],
-              "name": "评论列表",
+              "name": "评论管理",
               "url": "/comment",
               "type": 0,
               "icon": "file-o",
               "permissions": null,
-              "sort": 0,
+              "sort": 3,
+              "createDate": "2018-12-28 22:19:42"
+            },
+            {
+              "id": "8",
+              "pid": "1",
+              "children": [],
+              "name": "相册管理",
+              "url": "/album",
+              "type": 0,
+              "icon": "file-o",
+              "permissions": null,
+              "sort": 4,
               "createDate": "2018-12-28 22:19:42"
             },
             {
               "id": "7",
               "pid": "1",
-              "children": [],
-              "name": "站点管理",
-              "url": "/site",
+              "name": "站点设置",
+              "url": null,
               "type": 0,
-              "icon": "file-o",
+              "icon": "folder-o",
               "permissions": null,
-              "sort": 0,
-              "createDate": "2018-12-28 22:19:42"
+              "sort": 5,
+              "createDate": "2018-12-28 22:19:42",
+              "children": [
+                {
+                  "id": "9",
+                  "pid": "7",
+                  "children": [],
+                  "name": "基础配置",
+                  "url": "/basic",
+                  "type": 0,
+                  "icon": "file-o",
+                  "permissions": null,
+                  "sort": 1,
+                  "createDate": "2018-12-28 22:19:42"
+                },
+                {
+                  "id": "10",
+                  "pid": "7",
+                  "children": [],
+                  "name": "关于页面",
+                  "url": "/about",
+                  "type": 0,
+                  "icon": "file-o",
+                  "permissions": null,
+                  "sort": 2,
+                  "createDate": "2018-12-28 22:19:42"
+                },
+                {
+                  "id": "12",
+                  "pid": "7",
+                  "children": [],
+                  "name": "页脚配置",
+                  "url": "/footer",
+                  "type": 0,
+                  "icon": "file-o",
+                  "permissions": null,
+                  "sort": 4,
+                  "createDate": "2018-12-28 22:19:42"
+                }
+              ]
             }
           ]
         }
@@ -112,7 +161,7 @@
       "createDate": "2018-12-28 22:19:40",
       "children": [
         {
-          "id": "8",
+          "id": "13",
           "pid": null,
           "name": "访问控制",
           "url": "/control",
@@ -123,8 +172,8 @@
           "createDate": "2018-12-28 22:19:42",
           "children": [
             {
-              "id": "9",
-              "pid": "8",
+              "id": "14",
+              "pid": "13",
               "children": [],
               "name": "用户管理",
               "url": "/user",
@@ -135,8 +184,8 @@
               "createDate": "2018-12-28 22:19:42"
             },
             {
-              "id": "10",
-              "pid": "8",
+              "id": "15",
+              "pid": "13",
               "children": [],
               "name": "角色管理",
               "url": "/role",
@@ -147,8 +196,8 @@
               "createDate": "2018-12-28 22:19:42"
             },
             {
-              "id": "11",
-              "pid": "8",
+              "id": "16",
+              "pid": "13",
               "children": [],
               "name": "权限管理",
               "url": "/permission",
@@ -161,7 +210,7 @@
           ]
         },
         {
-          "id": "13",
+          "id": "17",
           "pid": null,
           "name": "内嵌网页",
           "url": "/iframe",
@@ -172,8 +221,8 @@
           "createDate": "2018-12-28 22:19:40",
           "children": [
             {
-              "id": "14",
-              "pid": "13",
+              "id": "18",
+              "pid": "17",
               "children": [],
               "name": "国家统计局",
               "url": "http://www.stats.gov.cn/",
@@ -184,8 +233,8 @@
               "createDate": "2018-12-28 22:19:42"
             },
             {
-              "id": "15",
-              "pid": "13",
+              "id": "19",
+              "pid": "17",
               "children": [],
               "name": "中国裁判文书网",
               "url": "https://wenshu.court.gov.cn/",
@@ -196,8 +245,8 @@
               "createDate": "2018-12-28 22:19:42"
             },
             {
-              "id": "16",
-              "pid": "13",
+              "id": "20",
+              "pid": "17",
               "children": [],
               "name": "银保监会",
               "url": "http://www.cbirc.gov.cn/cn/view/pages/index/index.html",

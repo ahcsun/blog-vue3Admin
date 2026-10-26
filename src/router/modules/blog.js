@@ -8,5 +8,15 @@ export default [
             parent: "/blog/article",
         },
         props: true
+    },
+    {
+        path: '/blog-album-addOrEdit/:id?',
+        component: () => import('@/views/modules/blog/album/addOrUpdate.vue'),
+        name: 'blog-album-addOrEdit',
+        meta: {
+            title: '创建相册',
+            parent: "/blog/album",
+        },
+        props: true
     }
 ]
