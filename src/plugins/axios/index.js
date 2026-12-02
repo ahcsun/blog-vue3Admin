@@ -2,15 +2,13 @@ import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { isPlainObject } from 'lodash'
 import qs from 'qs'
-import { Base64 } from 'js-base64'
 import util from '@/libs/util.js'
 import { pushToken } from '@/store/modules/permission'
 
 import { userStore } from '@/store/modules/user'
 
 function encodeToken(token) {
-    const base64 = Base64.encode(token + ':')
-    return 'Basic ' + base64
+    return 'Bearer ' + token;
 }
 
 // 记录和显示错误
@@ -26,7 +24,7 @@ function errorLog(info) {
 // 创建一个 axios 实例
 const service = axios.create({
     baseURL: import.meta.env.MODE === "development" ? import.meta.env.VITE_BASE_API : '/api/v1/',
-    timeout: 1000 * 180,
+    timeout: 1000 * 30,
     withCredentials: false
 })
 
@@ -39,7 +37,7 @@ service.interceptors.request.use(config => {
     // 工厂函数创建取消请求Token
     config.cancelToken = new axios.CancelToken( cancel => { pushToken(cancel);});
     //获取并设置token
-    const token = util.cookies.getCookie('token') || '';
+    const token = util.db.get('token');
     if (token) {
         config.headers['Authorization'] = encodeToken(token);
     }
@@ -47,7 +45,7 @@ service.interceptors.request.use(config => {
     // 默认参数
     var defaults = {}
     // 防止缓存，GET请求默认带_t参数
-    if (config.method === 'get') {
+    if (config.method === 'get' && config.noCache) {
         config.params = {
             ...config.params,
             ... { '_t': new Date().getTime() }
@@ -89,7 +87,7 @@ service.interceptors.response.use(response => {
     }
 }, error => {
     const { response } = error;
-    if ([401, 403].includes(response.status)) {
+    if ([401, 403].includes(response?.status)) {
         ElMessageBox.confirm(`您的用户${{ '401': '信息已过期请重新登录', '403': '权限不足' }[response.status]}`, '确认退出', {
             showCancelButton: false,
             closeOnClickModal: false,

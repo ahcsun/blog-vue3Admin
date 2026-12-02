@@ -30,7 +30,7 @@ router.beforeEach(async(to, from) => {
     // start progress bar
     NProgress.start()
     // determine whether the user has logged in
-    const hasToken = util.cookies.getCookie('token')
+    const hasToken = util.db.get('token')
     if (hasToken) {
         // if is logged in, redirect to the home page
         if (to.path === '/login') {

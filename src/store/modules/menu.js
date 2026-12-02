@@ -48,9 +48,9 @@ async function asideCollapseToggle() {
  * 从持久化数据读取侧边栏展开或者收缩
  */
 async function asideCollapseLoad() {
-    return new Promise(async resolve => {
+    return new Promise(resolve => {
         // store 赋值
-        state.asideCollapse = await util.db.get('menu-asideCollapse', 'boolean', setting.menu.asideCollapse)
+        state.asideCollapse = util.db.get('menu-asideCollapse', 'boolean', setting.menu.asideCollapse)
             // end
         resolve()
     })

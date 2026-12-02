@@ -58,7 +58,7 @@ async function set(themeName) {
  */
 async function load() {
     // store 赋值
-    const activeName = await util.db.get('theme-activeName')
+    const activeName = util.db.get('theme-activeName')
 
     // 检查这个主题在主题列表里是否存在
     if (state.list.find(e => e.name === activeName)) {

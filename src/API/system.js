@@ -9,9 +9,28 @@ export const sysAccountService = {
      */
     login(data) {
         return request({
-            url: '/login',
+            url: '/user/login',
             method: 'post',
             data,
+        })
+    },
+    /**
+     * 注册
+     */
+    register(data) {
+        return request({
+            url: '/user/register',
+            method: 'post',
+            data,
+        })
+    },
+    /**
+     * 注销
+     */
+    logout() {
+        return request({
+            url: '/user/logout',
+            method: 'post',
         })
     },
     /**
@@ -19,10 +38,43 @@ export const sysAccountService = {
      */
     getInfo() {
         return request({
-            url: '/userInfo',
+            url: '/user/userInfo',
             method: 'get'
         })
     }
+}
+
+/**
+ * @description [ sys ] 用户管理
+ */
+export const sysUserService = {
+    getList(params) {
+        return request({ url: '/user/list', method: 'get', params })
+    },
+    getDetail(id) {
+        return request({ url: `/user/${id}`, method: 'get' })
+    },
+    update(id, data) {
+        return request({ url: `/user/${id}`, method: 'put', data })
+    },
+    remove(id) {
+        return request({ url: `/user/${id}`, method: 'delete' })
+    },
+    assignRoles(id, roleIds) {
+        return request({ url: `/user/${id}/roles`, method: 'put', data: { roleIds } })
+    },
+}
+
+/**
+ * @description [ sys ] 角色
+ */
+export const sysRoleService = {
+    getTree() {
+        return request({ url: '/role/tree', method: 'get' })
+    },
+    getPermissions(id) {
+        return request({ url: `/role/${id}/permissions`, method: 'get' })
+    },
 }
 
 /**

@@ -11,8 +11,7 @@ const state = reactive({
     // 可以在多页 tab 模式下显示的页面
     pool: [],
     // 当前显示的多页面列表
-    opened: get(setting, 'page.opened', []),
-    // 当前页面
+    opened: setting.page.opened,
     current: '',
     // 需要缓存的页面 name
     keepAlive: [],
@@ -103,7 +102,7 @@ function isLoaded () {
  */
 async function openedLoad () {
     // store 赋值
-    const value = await util.db.get('page-opened', 'json', '[]')
+    const value = util.db.get('page-opened', 'json', '[]')
     // 在处理函数中进行数据优化 过滤掉现在已经失效的页签或者已经改变了信息的页签
     // 以 fullPath 字段为准
     // 如果页面过多的话可能需要优化算法
@@ -137,7 +136,7 @@ async function openedLoad () {
  */
 function opened2db () {
    // 设置数据
-   util.db.set('page-opened', JSON.stringify(state.opened))
+   util.db.set('page-opened', state.opened)
 }
 
 

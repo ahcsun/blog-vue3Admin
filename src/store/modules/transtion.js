@@ -18,14 +18,14 @@ export const tranState = readonly(state)
  * @param {Boolean} active 新的状态
  */
 async function set(active) {
-    await util.db.set('transition-active', state.active)
+   util.db.set('transition-active', state.active)
 }
 
 /**
  * 从数据库读取页面过渡动画设置
  */
 async function load() {
-   state.active =  await util.db.get('transition-active','boolean', setting.transition.active)
+   state.active = util.db.get('transition-active','boolean', setting.transition.active)
 }
 
 export const transtionStore = {

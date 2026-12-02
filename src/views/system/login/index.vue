@@ -20,7 +20,6 @@
           {{ $t('login.motto') }}
         </p>
       </div>
-
       <!-- 主体内容 -->
       <div class="corss-center flex-def main-center cross-center flex-box-1">
         <div class="page-login--content-main">
@@ -28,9 +27,8 @@
           <div class="page-login-logo">
             <img src="./image/logo03.png" alt="hc" />
           </div>
-
           <!-- 登录/注册切换 -->
-          <div class="login-tabs">
+          <div class="login-tabs flex-def">
             <button :class="['tab-button', { 'active': activeTab === 'login' }]" @click="activeTab = 'login'">
               登录
             </button>
@@ -38,9 +36,8 @@
               注册
             </button>
           </div>
-
           <!-- 登录表单 -->
-          <el-form v-if="activeTab === 'login'" ref="loginFormRef" size="large" label-position="top" :model="loginForm" :rules="loginRules" class="login-form">
+          <el-form v-if="activeTab === 'login'" ref="loginFormRef" size="large" label-position="top" :model="loginForm" :rules="loginRules">
             <el-form-item prop="username">
               <el-input v-model="loginForm.username" :placeholder="$t('login.form.placeholderUsername')" >
                 <template #prepend>
@@ -48,7 +45,6 @@
                 </template>
               </el-input>
             </el-form-item>
-
             <el-form-item prop="password">
               <el-input v-model="loginForm.password" type="password" :placeholder="$t('login.form.placeholderPassword')" >
                 <template #prepend>
@@ -56,28 +52,21 @@
                 </template>
               </el-input>
             </el-form-item>
-
             <el-form-item prop="code">
-              <div class="captcha-container">
-                <el-input type="text" v-model="loginForm.code" :placeholder="$t('login.form.placeholderCaptcha')" >
-                  <template #prepend>
-                    <hc-icon name="shield" />
-                  </template>
-                </el-input>
-                <img class="login-code" :src="captchaUrl" @click="refreshCaptcha" alt="验证码">
-              </div>
+              <el-input type="text" v-model="loginForm.code" :placeholder="$t('login.form.placeholderCaptcha')" >
+                <template #append>
+                  <img class="login-code" :src="captchaUrl" @click="refreshCaptcha" alt="验证码">
+                </template>
+              </el-input>
             </el-form-item>
-
-            <div class="login-options">
-              <el-checkbox v-model="rememberMe">记住我</el-checkbox>
-              <a class="forgot-password" @click="handleForgotPassword">忘记密码？</a>
-            </div>
-
             <el-button size="large" class="login-button" @click="handleLogin" type="primary" :loading="isLoadingRef">
               {{ $t("login.form.textSubmitButton") }}
             </el-button>
+            <div class="login-options flex-def main-justify cross-center">
+              <el-checkbox v-model="rememberMe">记住我</el-checkbox>
+              <a class="forgot-password" @click="handleForgotPassword">忘记密码？</a>
+            </div>
           </el-form>
-
           <!-- 注册表单 -->
           <el-form v-else ref="registerFormRef" size="large" label-position="top" :model="registerForm" :rules="registerRules" class="register-form">
             <el-form-item prop="username">
@@ -87,7 +76,6 @@
                 </template>
               </el-input>
             </el-form-item>
-
             <el-form-item prop="email">
               <el-input v-model="registerForm.email" placeholder="请输入邮箱">
                 <template #prepend>
@@ -95,7 +83,6 @@
                 </template>
               </el-input>
             </el-form-item>
-
             <el-form-item prop="password">
               <el-input v-model="registerForm.password" type="password" placeholder="请输入密码">
                 <template #prepend>
@@ -103,7 +90,6 @@
                 </template>
               </el-input>
             </el-form-item>
-
             <el-form-item prop="confirmPassword">
               <el-input v-model="registerForm.confirmPassword" type="password" placeholder="请确认密码">
                 <template #prepend>
@@ -111,41 +97,17 @@
                 </template>
               </el-input>
             </el-form-item>
-
             <el-form-item prop="code">
-              <div class="captcha-container">
-                <el-input type="text" v-model="registerForm.code" placeholder="请输入验证码">
-                  <template #prepend>
-                    <hc-icon name="shield" />
-                  </template>
-                </el-input>
-                <img class="login-code" :src="captchaUrl" @click="refreshCaptcha" alt="验证码">
-              </div>
+              <el-input type="text" v-model="registerForm.code" placeholder="请输入验证码">
+                <template #append>
+                 <img class="login-code" :src="captchaUrl" @click="refreshCaptcha" alt="验证码">
+                </template>
+              </el-input>
             </el-form-item>
-
-            <el-button size="large" class="register-button" @click="handleRegister" type="success"
-              :loading="isLoadingRef">
+            <el-button size="large" class="register-button" @click="handleRegister" type="success" :loading="isLoadingRef">
               注册
             </el-button>
           </el-form>
-
-          <!-- 第三方登录 -->
-          <div class="social-login" v-if="activeTab === 'login'">
-            <div class="divider">
-              <span>或使用第三方登录</span>
-            </div>
-            <div class="social-buttons">
-              <el-button class="social-button wechat" circle>
-                <hc-icon name="wechat" />
-              </el-button>
-              <el-button class="social-button qq" circle>
-                <hc-icon name="qq" />
-              </el-button>
-              <el-button class="social-button weibo" circle>
-                <hc-icon name="weibo" />
-              </el-button>
-            </div>
-          </div>
         </div>
       </div>
     </div>
@@ -186,8 +148,8 @@ const router = useRouter();
 
 // 表单数据
 const loginForm = reactive({
-  username: "",
-  password: "",
+  username: "admin@test.com",
+  password: "Abc123!@",
   code: ""
 });
 
@@ -291,7 +253,6 @@ const handleLogin = debounce(async () => {
     router.replace(router.currentRoute.value.query.redirect || "/");
 
   } catch (error) {
-    ElMessage.error(error.message || '登录失败');
     refreshCaptcha(); // 登录失败刷新验证码
   } finally {
     isLoadingRef.value = false;
@@ -319,7 +280,6 @@ const handleRegister = debounce(async () => {
     });
 
   } catch (error) {
-    ElMessage.error(error.message || '注册失败');
     refreshCaptcha();
   } finally {
     isLoadingRef.value = false;
@@ -345,7 +305,7 @@ const handleResetPassword = async () => {
     forgotForm.email = '';
 
   } catch (error) {
-    ElMessage.error(error.message || '发送失败');
+    console.log(error.message || '发送失败');
   }
 };
 
@@ -551,9 +511,16 @@ onBeforeUnmount(() => {
         }
       }
 
+      .login-code {
+        height: 38px;
+        display: block;
+        margin: 0px -20px;
+        border-top-right-radius: 2px;
+        border-bottom-right-radius: 2px;
+      }
+
       // 登录注册切换
       .login-tabs {
-        display: flex;
         margin-bottom: 30px;
         border-bottom: 1px solid #e8e8e8;
 
@@ -589,27 +556,10 @@ onBeforeUnmount(() => {
         }
       }
 
-      // 验证码容器
-      .captcha-container {
-        display: flex;
-        gap: 10px;
-
-        .login-code {
-          height: 40px;
-          cursor: pointer;
-          border-radius: 4px;
-          border: 1px solid #dcdfe6;
-        }
-      }
-
       // 登录选项
       .login-options {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
         margin-bottom: 20px;
         font-size: 14px;
-
         .forgot-password {
           color: #1890ff;
           cursor: pointer;
@@ -624,83 +574,8 @@ onBeforeUnmount(() => {
       .login-button,
       .register-button {
         width: 100%;
-        margin-top: 10px;
       }
 
-      // 第三方登录
-      .social-login {
-        margin-top: 30px;
-        padding-top: 20px;
-        border-top: 1px solid #e8e8e8;
-
-        .divider {
-          text-align: center;
-          margin-bottom: 20px;
-          color: #999;
-          font-size: 14px;
-          position: relative;
-
-          &::before,
-          &::after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            width: 30%;
-            height: 1px;
-            background: #e8e8e8;
-          }
-
-          &::before {
-            left: 0;
-          }
-
-          &::after {
-            right: 0;
-          }
-        }
-
-        .social-buttons {
-          display: flex;
-          justify-content: center;
-          gap: 15px;
-
-          .social-button {
-            width: 44px;
-            height: 44px;
-            font-size: 18px;
-
-            &.wechat {
-              color: #07c160;
-              border-color: #07c160;
-
-              &:hover {
-                background: #07c160;
-                color: white;
-              }
-            }
-
-            &.qq {
-              color: #12b7f5;
-              border-color: #12b7f5;
-
-              &:hover {
-                background: #12b7f5;
-                color: white;
-              }
-            }
-
-            &.weibo {
-              color: #e6162d;
-              border-color: #e6162d;
-
-              &:hover {
-                background: #e6162d;
-                color: white;
-              }
-            }
-          }
-        }
-      }
     }
   }
 }

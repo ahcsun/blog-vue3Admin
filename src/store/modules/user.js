@@ -3,7 +3,7 @@ import { ElMessageBox, ElMessage } from 'element-plus'
 
 import util from '@/libs/util.js'
 import { removeRouter } from './permission'
-import { sysMenuService } from '@/API/system.js'
+import { sysMenuService, sysAccountService } from '@/API/system.js'
 import router from '@/router'
 
 import { themeStore } from "./theme.js"
@@ -48,7 +48,7 @@ export const userState = readonly(state);
  */
 function login({ token }) {
     return new Promise(async resolve => {
-      util.cookies.setCookie('token', token);
+      util.db.set('token', token);
       // 结束
       resolve()
     })
@@ -64,8 +64,11 @@ function login({ token }) {
      * @description 注销
      */
     async function logout() {
+        try {
+            await sysAccountService.logout();
+        } catch (e) { /* 忽略后端注销失败 */ }
         // 删除cookie
-        util.cookies.removeCookie('token')
+        util.db.remove('token')
         // 清空 vuex 用户信息
         set({})
         //  清空动态添加的路由

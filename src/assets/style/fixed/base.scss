@@ -72,32 +72,6 @@ input:focus::-webkit-input-placeholder {
   display: flex;
 }
 
-/* 主轴居中 */
-
-.flex-xCenter {
-  -webkit-box-pack: center;
-  -moz-justify-content: center;
-  -webkit-justify-content: center;
-  justify-content: center;
-}
-
-/* 侧轴居中 */
-
-.flex-yCenter {
-  -webkit-box-align: center;
-  -moz-align-items: center;
-  -webkit-align-items: center;
-  align-items: center;
-}
-
-/* 主轴两端对齐 */
-.flex-Between {
-  -webkit-box-pack: justify;
-  -moz-justify-content: space-between;
-  -webkit-justify-content: space-between;
-  justify-content: space-between;
-}
-
 /* 主轴：两端对齐 */
 .main-justify {
   -webkit-box-pack: justify;
