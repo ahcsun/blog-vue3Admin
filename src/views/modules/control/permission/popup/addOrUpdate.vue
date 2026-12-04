@@ -1,23 +1,43 @@
 <template>
-    <el-dialog v-model="visibleRef" :title="`${dataForm.id ? '编辑' : '新增'}`" width="514px">
+    <el-dialog v-model="visibleRef" :title="`${dataForm.id ? '编辑' : '新增'}权限`" width="514px">
         <el-form :show-message="false" ref="formRef" :model="dataForm" :rules="rules" label-width="80px">
-            <el-form-item label="用户名" prop="name">
-                <el-input v-model.trim="dataForm.name" />
+            <el-form-item label="名称" prop="name">
+                <el-input v-model.trim="dataForm.name" placeholder="请输入权限名称" />
             </el-form-item>
-            <el-form-item label="邮箱" prop="name">
-                <el-input v-model.trim="dataForm.name" />
+            <el-form-item label="代码" prop="code">
+                <el-input v-model.trim="dataForm.code" placeholder="如 user:read（分类节点可留空）" />
             </el-form-item>
-            <el-form-item label="角色" prop="status">
-                <el-select style="width: 100%;" v-model="dataForm.status" placeholder="请选择状态" clearable>
-                    <el-option label="管理员" value="0" />
-                    <el-option label="普通用户" value="1" />
+            <el-form-item label="模块" prop="module">
+                <el-select v-model="dataForm.module" placeholder="请选择模块" style="width: 100%" clearable>
+                    <el-option label="用户" value="user" />
+                    <el-option label="博客" value="blog" />
+                    <el-option label="分类" value="category" />
+                    <el-option label="内容" value="content" />
+                    <el-option label="访问控制" value="access" />
+                    <el-option label="系统" value="system" />
                 </el-select>
             </el-form-item>
-            <el-form-item label="状态" prop="status">
-                <el-radio-group v-model="dataForm.status">
-                    <el-radio :label="1">启用</el-radio>
-                    <el-radio :label="0">禁用</el-radio>
+            <el-form-item label="父级" prop="p_id">
+                <el-tree-select
+                    v-model="dataForm.p_id"
+                    :data="parentOptions"
+                    :props="{ value: 'id', label: 'name', children: 'children' }"
+                    check-strictly
+                    :render-after-expand="false"
+                    placeholder="不选则为顶级"
+                    style="width: 100%"
+                    clearable
+                    filterable
+                />
+            </el-form-item>
+            <el-form-item label="是否分类" prop="isCategory">
+                <el-radio-group v-model="dataForm.isCategory">
+                    <el-radio :label="true">分类节点</el-radio>
+                    <el-radio :label="false">权限节点</el-radio>
                 </el-radio-group>
+            </el-form-item>
+            <el-form-item label="描述" prop="description">
+                <el-input type="textarea" v-model="dataForm.description" :rows="3" maxlength="200" show-word-limit />
             </el-form-item>
         </el-form>
         <template #footer>
@@ -29,54 +49,88 @@
 
 <script setup>
 import { nextTick, reactive, ref } from "vue";
-import { ElMessageBox } from 'element-plus'
-import { categorySer } from '@/API/blog/index.js'
+import { ElMessage } from "element-plus";
+import { sysPermissionService } from "@/API/system.js";
 
-let visibleRef = ref(true),
+let visibleRef = ref(false),
     formRef = ref(null),
+    parentOptions = ref([]),
     dataForm = reactive({
         id: null,
         name: '',
-        status: 1,
-        sort_order: 1
+        code: '',
+        module: '',
+        description: '',
+        p_id: null,
+        isCategory: false
     }),
     rules = reactive({
-        name: [{ required: true, trigger: "blur" }],
-        sort_order: [{ required: true, trigger: "blur" }],
+        name: [{ required: true, message: '请输入权限名称', trigger: 'blur' }],
+        module: [{ required: true, message: '请选择模块', trigger: 'change' }]
     }),
     emit = defineEmits(['closeDrawer']);
 
-const init = async (params = { id: null, name: '', status: 1, sort_order: 1 }) => {
+const loadParentOptions = async () => {
+    try {
+        const res = await sysPermissionService.getTree();
+        const tree = res.data || [];
+        const filterCategory = (nodes) => {
+            const result = [];
+            for (const n of nodes) {
+                if (n.isCategory) {
+                    result.push({
+                        ...n,
+                        children: n.children?.length ? filterCategory(n.children) : undefined
+                    });
+                }
+            }
+            return result;
+        };
+        parentOptions.value = filterCategory(tree);
+    } catch (e) {
+        console.error(e);
+    }
+};
+
+const init = async (params = {}) => {
     visibleRef.value = true;
-    await nextTick()
-    formRef.value.resetFields();
-    for (var key of Object.keys(params)) {
+    await nextTick();
+    formRef.value?.resetFields();
+    for (const key of Object.keys(params)) {
         if (dataForm.hasOwnProperty(key)) {
-            dataForm[key] = params[key]
+            dataForm[key] = params[key];
         }
     }
-},
-    submitForm = () => {
-        formRef.value.validate(async (valid) => {
-            if (!valid) return;
-            const { id } = dataForm;
-            try {
-                await (id ? categorySer._update(dataForm) : categorySer._create(dataForm));
-                ElMessageBox.confirm(`${id ? '更新' : '创建'}成功，是否退出${id ? '编辑' : '新增'}分类页面`, "提示", {
-                    confirmButtonText: "确定",
-                    cancelButtonText: "取消",
-                    type: "success",
-                }).then(() => {
-                    emit("closeDrawer");
-                    visibleRef.value = false;
-                }).catch(() => emit("closeDrawer"));
-            } catch (err) {
-                throw new Error(err);
-            }
-        });
-    }
+    await loadParentOptions();
+};
 
-defineExpose({
-    init,
-});
+const submitForm = () => {
+    formRef.value?.validate(async (valid) => {
+        if (!valid) return;
+        const { id, name, code, module, description, p_id, isCategory } = dataForm;
+        try {
+            const payload = {
+                name,
+                code: code || null,
+                module,
+                description,
+                p_id,
+                isCategory
+            };
+            if (id) {
+                await sysPermissionService.update(id, payload);
+                ElMessage.success('更新成功');
+            } else {
+                await sysPermissionService.create(payload);
+                ElMessage.success('创建成功');
+            }
+            visibleRef.value = false;
+            emit("closeDrawer");
+        } catch (err) {
+            console.error(err);
+        }
+    });
+};
+
+defineExpose({ init });
 </script>

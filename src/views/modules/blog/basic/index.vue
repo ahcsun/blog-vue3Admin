@@ -22,19 +22,29 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { settingSer } from '@/API/blog/index.js'
 
 const loading = ref(false)
+const form = reactive({ name: '', description: '', keywords: '', showLicense: true })
 
-const form = reactive({
-    name: '黄椿城的博客',
-    description: '东方红，太阳升',
-    keywords: '博客, 技术, 生活',
-    showLicense: true
+onMounted(async () => {
+    loading.value = true
+    try {
+        const res = await settingSer._get('site_basic')
+        Object.assign(form, res.data || {})
+    } finally {
+        loading.value = false
+    }
 })
 
-function handleSave() {
-    ElMessage.success('保存成功')
+async function handleSave() {
+    try {
+        await settingSer._save('site_basic', form)
+        ElMessage.success('保存成功')
+    } catch (e) {
+        console.error(e)
+    }
 }
 </script>

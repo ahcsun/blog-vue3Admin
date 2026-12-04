@@ -21,19 +21,29 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { settingSer } from '@/API/blog/index.js'
 
 const loading = ref(false)
+const form = reactive({ intro: '', meaning: '', tech: '', contact: '' })
 
-const form = reactive({
-    intro: '欢迎来到我的个人空间',
-    meaning: '记录编程笔记和生活随想',
-    tech: '基于 Nuxt 4 构建',
-    contact: '欢迎订阅本站 RSS'
+onMounted(async () => {
+    loading.value = true
+    try {
+        const res = await settingSer._get('site_about')
+        Object.assign(form, res.data || {})
+    } finally {
+        loading.value = false
+    }
 })
 
-function handleSave() {
-    ElMessage.success('保存成功')
+async function handleSave() {
+    try {
+        await settingSer._save('site_about', form)
+        ElMessage.success('保存成功')
+    } catch (e) {
+        console.error(e)
+    }
 }
 </script>

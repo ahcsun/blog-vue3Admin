@@ -24,20 +24,29 @@
 </template>
 
 <script setup>
-import { reactive, ref } from 'vue'
+import { reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
+import { settingSer } from '@/API/blog/index.js'
 
 const loading = ref(false)
+const form = reactive({ email: '', adminUrl: '', icpUrl: '', startYear: 2021, statUrl: '' })
 
-const form = reactive({
-    email: 'ahcsun@outlook.com',
-    adminUrl: 'http://admin.huangchangarticle.com',
-    icpUrl: 'https://beian.miit.gov.cn',
-    startYear: 2021,
-    statUrl: 'http://mtool.chinaz.com'
+onMounted(async () => {
+    loading.value = true
+    try {
+        const res = await settingSer._get('site_footer')
+        Object.assign(form, res.data || {})
+    } finally {
+        loading.value = false
+    }
 })
 
-function handleSave() {
-    ElMessage.success('保存成功')
+async function handleSave() {
+    try {
+        await settingSer._save('site_footer', form)
+        ElMessage.success('保存成功')
+    } catch (e) {
+        console.error(e)
+    }
 }
 </script>

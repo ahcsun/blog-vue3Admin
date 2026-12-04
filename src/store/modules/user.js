@@ -65,7 +65,7 @@ function login({ token }) {
      */
     async function logout() {
         try {
-            await sysAccountService.logout();
+            // await sysAccountService.logout();
         } catch (e) { /* 忽略后端注销失败 */ }
         // 删除cookie
         util.db.remove('token')

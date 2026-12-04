@@ -65,29 +65,22 @@
 <script setup>
 import { reactive, ref, computed } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-// Markdown 编辑器
 import { MdEditor } from 'md-editor-v3';
 import 'md-editor-v3/lib/style.css';
-// service
 import { articleSer, categorySer, uploadSer } from "@/API/blog/index.js";
+import { userState } from "@/store/modules/user.js";
 
-const props = defineProps({
-    id: String,
-})
+const props = defineProps({ id: String })
 
-// ==================== 分类选择 ====================
-// 分类选择配置 - 禁用非叶子节点
+// 分类选择器配置：禁用非叶子节点
 const treeSelectProps = {
     value: 'id',
     label: 'name',
     children: 'children',
-    disabled: (data) => {
-        // 如果有子节点，就禁用该节点（只能选择叶子节点）
-        return data.children && data.children.length > 0
-    }
+    disabled: (data) => data.children && data.children.length > 0
 }
 
-// ==================== 编辑器工具栏配置 ====================
+// md-editor-v3 工具栏
 const toolbars = [
     'bold', 'underline', 'italic', 'strikeThrough', '-',
     'title', 'sub', 'sup', 'quote', 'unorderedList', 'orderedList', 'task', '-',
@@ -95,33 +88,6 @@ const toolbars = [
     'revoke', 'next', '-',
     'prettier', 'pageFullscreen', 'fullscreen', 'preview', 'catalog'
 ]
-
-// ==================== 权限系统集成 ====================
-// 模拟当前用户角色（实际应从登录信息中获取）
-const currentUserRoleId = ref(4) // 默认内容编辑角色
-
-// 角色权限映射
-const rolePermissions = {
-    // 系统管理角色权限
-    4: ['content:read', 'content:create', 'content:update', 'content:publish', 'content:delete', 'content:review'], // 超级管理员
-    5: [], // 安全管理员（无内容权限）
-
-    // 运维管理角色权限
-    7: [], // 运维管理员（无内容权限）
-    8: [], // 数据库管理员（无内容权限）
-    9: [], // 系统监控员（无内容权限）
-
-    // 内容管理角色权限
-    10: ['content:read', 'content:create', 'content:update', 'content:publish', 'content:delete', 'content:review'], // 内容主管
-    11: ['content:read', 'content:create', 'content:update'], // 内容编辑
-    12: ['content:read', 'content:publish', 'content:review'], // 内容审核
-
-    // 用户管理角色权限
-    13: [], // 用户管理员（无内容权限）
-    14: [], // 用户审核员（无内容权限）
-    15: ['content:read'], // VIP用户
-    16: ['content:read']  // 普通用户
-}
 
 // 文章状态定义
 const ARTICLE_STATUS = {
@@ -132,6 +98,7 @@ const ARTICLE_STATUS = {
     REJECTED: 'rejected'
 }
 
+// 状态显示配置
 const STATUS_CONFIG = {
     [ARTICLE_STATUS.DRAFT]: { text: '草稿', type: 'info', tip: '文章尚未完成，仅自己可见' },
     [ARTICLE_STATUS.PENDING]: { text: '待审核', type: 'warning', tip: '已提交审核，等待审核人员处理' },
@@ -140,7 +107,7 @@ const STATUS_CONFIG = {
     [ARTICLE_STATUS.REJECTED]: { text: '已驳回', type: 'danger', tip: '文章审核被驳回，请修改后重新提交' }
 }
 
-
+// 表单数据
 let dataForm = reactive({
     id: null,
     title: '',
@@ -157,76 +124,50 @@ let dataForm = reactive({
     categoryListRef = ref([]),
     fileObj = null;
 
-
-const validateContent = (rule, value, callback) => {
-    if (!dataForm.content || dataForm.content.trim() === '') {
-        callback(new Error('文章内容不能为空'))
-    } else {
-        callback()
-    }
-};
-
+// 表单引用
 const formRef = ref(null),
     uploadObj = ref(null),
+    // 修复 2：rules 不能是空对象，否则前端永远不拦截，全部交给后端返回 400
     rules = reactive({
-        // title: [{ required: true, message: "请输入文章标题", trigger: "blur" }],
-        // description: [{ required: true, message: "请输入文章描述", trigger: "blur" }],
-        // seo_keyword: [{ required: true, message: "请输入 SEO 关键字", trigger: "blur" }],
-        // status: [{ required: true, message: "请输入展示状态", trigger: "blur" }],
-        // sort_order: [{ required: true, message: "请输入文章排序", trigger: "blur" },{ type: 'number', message: '必须是正整数', min: 1 },],
-        // category_id: [{ required: true, message: "请选择分类", trigger: "change" }],
-        // content: [{ required: true, message: "请输入文章内容", trigger: "blur" } ,{validator: validateContent, trigger: "change"}],
+        title: [{ required: true, message: '请输入文章标题', trigger: 'blur' }],
+        description: [{ required: true, message: '请输入文章简介', trigger: 'blur' }],
+        seo_keyword: [{ required: true, message: '请输入 SEO 关键词', trigger: 'blur' }],
+        category_id: [{ required: true, message: '请选择分类', trigger: 'change' }],
+        content: [{ required: true, message: '请输入文章内容', trigger: 'blur' }],
     });
 
+// 允许上传的文件后缀
 const fileType = ["png", "gif", "jpg", "jpeg"];
 
+// 获取分类列表
+// 修复 1：后端 CategoryService.list 返回平铺数组，需要转成树形 el-tree-select 才展得开
 const getCategoryList = async () => {
-    //获取分类列表
     isLoadingRef.value = true;
-    categoryListRef.value = (await categorySer._getData()).data;
-    isLoadingRef.value = false;
-},
-    submitForm = async (targetStatus = null) => {
-        if (!formRef.value) return;
-        try {
-            // 1. 表单验证
-            await formRef.value.validate();
-
-            // 2. 编辑模式状态检查
-            if (props.id) {
-                if (![ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)) {
-                    ElMessage.warning('当前文章状态不允许编辑')
-                    return;
+    const res = await categorySer._getData();
+    const flat = res.data || [];
+    const buildTree = (categories, parentId = null) => {
+        return categories
+            .filter(cat => cat.p_id === parentId)
+            .map(cat => {
+                const children = buildTree(categories, cat.id)
+                return {
+                    ...cat,
+                    children: children.length > 0 ? children : undefined
                 }
-            }
+            })
+            .sort((a, b) => a.sort_order - b.sort_order)
+    }
+    categoryListRef.value = buildTree(flat);
+    isLoadingRef.value = false;
+}
 
-            // 3. 权限检查（使用目标状态进行判断）
-            if (targetStatus === ARTICLE_STATUS.PUBLISHED && !hasPermission('content:publish')) {
-                ElMessage.warning('您没有发布文章的权限');
-                return;
-            }
-
-            if ((targetStatus === ARTICLE_STATUS.PENDING || targetStatus === ARTICLE_STATUS.DRAFT) && !hasPermission('content:create') && !hasPermission('content:update')) {
-                ElMessage.warning('您没有提交或保存文章的权限');
-                return;
-            }
-
-            // 4. 执行提交，传递目标状态
-            await performSubmit(targetStatus);
-        } catch (error) {
-            console.log('表单验证失败:', error);
-        }
-    };
-
-//编辑文章的时候根据文章id查询文章详情
+// 编辑时根据 id 查详情回填
 const getArticleDetailById = (id) => {
     isLoadingRef.value = true;
     articleSer._detail({ id }).then((res) => {
         if (!res || !res.data) return;
         for (var key of Object.keys(res.data)) {
-            if (dataForm.hasOwnProperty(key)) {
-                dataForm[key] = res.data[key];
-            }
+            if (dataForm.hasOwnProperty(key)) dataForm[key] = res.data[key];
         }
         isLoadingRef.value = false;
     });
@@ -240,250 +181,186 @@ if (props.id) {
 
 getCategoryList();
 
-// ==================== 操作方法优化 ====================
-const handleSaveDraft = async () => {
-    // 调用提交方法
-    await submitForm(ARTICLE_STATUS.DRAFT);
-}
-
-// ==================== 按钮文本计算 ====================
-const saveDraftText = computed(() => {
-    return !props.id ? '保存草稿' : '更新草稿'
-})
-
-const submitButtonText = computed(() => {
-    if (!props.id) return '创建并提交审核'
-
-    // 使用原始状态判断是否为驳回状态
-    return dataForm.status === ARTICLE_STATUS.REJECTED ? '重新提交审核' : '提交审核';
-})
-
-const publishButtonText = computed(() => {
-    return !props.id ? '创建并发布' : '立即发布'
-})
-
-// ==================== 按钮显示控制 ====================
-// 保存草稿权限：新增时需要有创建权限，编辑时需要有更新权限
-const canSaveDraft = computed(() => {
-    if (!props.id) {
-        // 新增模式：显示保存草稿
-        return hasPermission('content:create');
-    } else {
-        // 编辑模式：只有草稿和驳回状态显示更新草稿
-        return hasPermission('content:update') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status);
-    }
-})
-
-// 提交审核按钮显示条件
-const showSubmitButton = computed(() => {
-    const hasSubmitPermission = hasPermission('content:create') || hasPermission('content:update');
-    if (!hasSubmitPermission) return false;
-
-    // 新增模式：总是显示
-    if (!props.id) return true;
-
-    // 编辑模式：只有草稿和驳回状态显示提交按钮
-    const allowedStatuses = [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED];
-    return allowedStatuses.includes(dataForm.status)
-})
-
-// 发布按钮显示条件
-const showPublishButton = computed(() => {
-    if (!hasPermission('content:publish')) return false;
-
-    // 新增模式：总是显示
-    if (!props.id) return true;
-
-    // 编辑模式：只有草稿和驳回状态显示发布按钮
-    const allowedStatuses = [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED];
-    return allowedStatuses.includes(dataForm.status);
-});
-
-// ==================== 正文图片上传（编辑器内插入） ====================
-// md-editor-v3 的图片上传回调：返回图片 URL 数组
+// ===== 编辑器内图片上传（走七牛）=====
 const onUploadImg = async (files, callback) => {
-    const urls = await Promise.all(
-        files.map((file) => {
-            return new Promise((resolve) => {
-                // TODO: 换成真实上传接口，参考：
-                // const formData = new FormData()
-                // formData.append('file', file)
-                // uploadSer._uploadImg(formData).then(res => resolve(res.data.url))
-
-                // 临时预览：本地 objectURL，刷新页面后失效，仅用于联调
-                resolve(URL.createObjectURL(file))
+    try {
+        const urls = await Promise.all(
+            files.map(async (file) => {
+                const fd = new FormData()
+                fd.append('file', file)
+                const res = await uploadSer._uploadImg(fd, 'local')
+                return res.data?.url || ''
             })
-        })
-    )
-    callback(urls)
+        )
+        callback(urls.filter(Boolean))
+    } catch (e) {
+        ElMessage.error('图片上传失败：' + (e.message || e))
+        callback([])
+    }
 }
 
-// ==================== 封面图上传（表单字段） ====================
-// 上传图片函数
+// ===== 封面图上传（走七牛）=====
 const uploadImage = async () => {
     if (!fileObj) return null
-
     try {
-        const formData = new FormData()
-        formData.append('file', fileObj.raw)
-        formData.append('fileId', fileObj.uid)
-
-        // const response = await uploadSer._uploadImg(formData)
-        // // 根据您的 API 返回结构调整
-        // return response.data?.url || response.url || null
+        const fd = new FormData()
+        fd.append('file', fileObj.raw)
+        const res = await uploadSer._uploadImg(fd, 'local')
+        return res.data?.url || null
     } catch (error) {
-        console.error('图片上传失败:', error)
-        throw error // 重新抛出错误让调用方处理
+        ElMessage.error('封面图上传失败')
+        throw error
     }
 }
 
-// 文件上传处理函数
+// 超出上传数量时替换
 const handleExceed = (files) => {
     uploadObj.value.clearFiles()
     uploadObj.value.handleStart(files[0])
 }
 
+// 选择封面图时的本地校验
 const onChangeByPicture = (file) => {
-
-    //截取文件的后缀，判断文件类型
     const fileExt = file.name.replace(/.+\./, "").toLowerCase();
-
-    //计算文件的大小
-    const isLt5M = file.size / 1024 / 1024 < 0.5; //这里做文件大小限制
-    //如果大于500kb
+    const isLt5M = file.size / 1024 / 1024 < 0.5;
     if (!isLt5M) {
         ElMessage({ type: 'warning', message: '上传文件大小不能超过 500kb!' });
         return false;
     }
-
-    //如果文件类型不在允许上传的范围内
     const isFileExt = fileType.includes(fileExt);
     if (!isFileExt) {
-        ElMessage({
-            message: `不能上传${fileExt}类型的文件`,
-            type: 'warning',
-        })
+        ElMessage({ message: `不能上传${fileExt}类型的文件`, type: 'warning' });
         return false;
     }
     dataForm.img_url = file.url;
     fileObj = file;
-
     return isFileExt;
 }
 
-// 移除图片
+// 移除封面
 const removeCoverImage = () => {
     dataForm.img_url = ''
     fileObj = null
-    if (uploadObj.value) {
-        uploadObj.value.clearFiles()
-    }
+    if (uploadObj.value) uploadObj.value.clearFiles()
 }
 
-// ==================== 其他方法 ====================
-// 权限检查函数 - 基于角色权限映射
-const hasPermission = (permission) => {
-    const userPermissions = rolePermissions[currentUserRoleId.value] || []
-    return userPermissions.includes(permission)
-}
-//表单提交
+// 权限检查
+const hasPermission = (permission) => userState.info?.permissions?.includes(permission)
+
+// 执行提交
 const performSubmit = async (targetStatus) => {
     try {
-        // 1. 上传封面图（如果有新图片）
+        // 1. 上传封面（若有新图）
         let imageUrl = dataForm.img_url;
         if (fileObj && fileObj.raw) {
             imageUrl = await uploadImage();
-            if (imageUrl) {
-                dataForm.img_url = imageUrl;
-            }
+            if (imageUrl) dataForm.img_url = imageUrl;
         }
-
-        // 2. 显示确认信息
+        // 2. 二次确认
         const { confirmMessage, operationName } = getConfirmMessage(targetStatus);
-        await ElMessageBox.confirm(confirmMessage, `${operationName}文章`, { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning', })
-
-        // 3. 提交数据（dataForm.content 此时是 Markdown 字符串）
+        await ElMessageBox.confirm(confirmMessage, `${operationName}文章`, { confirmButtonText: '确定', cancelButtonText: '取消', type: 'warning' })
+        // 3. 提交
+        dataForm.status = targetStatus;
         const { id } = props;
         await (id ? articleSer._update(dataForm) : articleSer._create(dataForm));
-
-        // 4. 提交成功后设置状态
-        dataForm.status = targetStatus;
-        ElMessage({ message: `${id ? '更新' : '创建'}成功`, type: "success", });
-
+        ElMessage.success(`${id ? '更新' : '创建'}成功`);
     } catch (error) {
-        console.log('提交失败:', error);
+        if (error !== 'cancel') console.log('提交失败:', error);
     }
 }
-// 获取确认消息
-const getConfirmMessage = (targetStatus) => {
-    let confirmMessage = '', operationName = '';
 
+// 表单提交总入口
+const submitForm = async (targetStatus = null) => {
+    if (!formRef.value) return;
+    try {
+        await formRef.value.validate();
+        if (props.id) {
+            if (![ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)) {
+                ElMessage.warning('当前文章状态不允许编辑');
+                return;
+            }
+        }
+        if (targetStatus === ARTICLE_STATUS.PUBLISHED && !hasPermission('content:publish')) {
+            ElMessage.warning('您没有发布文章的权限');
+            return;
+        }
+        if ((targetStatus === ARTICLE_STATUS.PENDING || targetStatus === ARTICLE_STATUS.DRAFT) && !hasPermission('content:create') && !hasPermission('content:update')) {
+            ElMessage.warning('您没有提交或保存文章的权限');
+            return;
+        }
+        await performSubmit(targetStatus);
+    } catch (error) {
+        console.log('表单验证失败:', error);
+    }
+}
+
+// 保存草稿
+const handleSaveDraft = async () => { await submitForm(ARTICLE_STATUS.DRAFT) }
+
+// 按钮文本
+const saveDraftText = computed(() => !props.id ? '保存草稿' : '更新草稿')
+const submitButtonText = computed(() => {
+    if (!props.id) return '创建并提交审核'
+    return dataForm.status === ARTICLE_STATUS.REJECTED ? '重新提交审核' : '提交审核'
+})
+const publishButtonText = computed(() => !props.id ? '创建并发布' : '立即发布')
+
+// 按钮显示控制
+const canSaveDraft = computed(() => {
+    if (!props.id) return hasPermission('content:create')
+    return hasPermission('content:update') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)
+})
+const showSubmitButton = computed(() => {
+    const has = hasPermission('content:create') || hasPermission('content:update')
+    if (!has) return false
+    if (!props.id) return true
+    return [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)
+})
+const showPublishButton = computed(() => {
+    if (!hasPermission('content:publish')) return false
+    if (!props.id) return true
+    return [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)
+})
+
+// 获取二次确认文案
+const getConfirmMessage = (targetStatus) => {
+    let confirmMessage = '', operationName = ''
     if (!props.id) {
-        // 新增模式
         operationName = '创建'
         switch (targetStatus) {
-            case ARTICLE_STATUS.PUBLISHED:
-                confirmMessage = '确定要创建并发布这篇文章吗？'
-                break
-            case ARTICLE_STATUS.PENDING:
-                confirmMessage = '确定要创建并提交审核这篇文章吗？'
-                break
-            default:
-                confirmMessage = '确定要保存为草稿吗？'
+            case ARTICLE_STATUS.PUBLISHED: confirmMessage = '确定要创建并发布这篇文章吗？'; break
+            case ARTICLE_STATUS.PENDING: confirmMessage = '确定要创建并提交审核这篇文章吗？'; break
+            default: confirmMessage = '确定要保存为草稿吗？'
         }
     } else {
-        // 编辑模式
         operationName = '更新'
         switch (targetStatus) {
-            case ARTICLE_STATUS.PUBLISHED:
-                confirmMessage = '确定要发布这篇文章吗？'
-                break
-            case ARTICLE_STATUS.PENDING:
-                // 根据原始状态显示不同文案
-                confirmMessage = dataForm.status === ARTICLE_STATUS.REJECTED ? '确定要重新提交审核这篇文章吗？' : '确定要提交审核这篇文章吗？';
-                break
-            default:
-                confirmMessage = '确定要保存更改吗？'
+            case ARTICLE_STATUS.PUBLISHED: confirmMessage = '确定要发布这篇文章吗？'; break
+            case ARTICLE_STATUS.PENDING: confirmMessage = dataForm.status === ARTICLE_STATUS.REJECTED ? '确定要重新提交审核这篇文章吗？' : '确定要提交审核这篇文章吗？'; break
+            default: confirmMessage = '确定要保存更改吗？'
         }
     }
-
     return { confirmMessage, operationName }
 }
-//获取状态
-const getStatusTagType = () => {
-    return STATUS_CONFIG[dataForm.status]?.type || 'info';
-}
-const getStatusText = () => {
-    return STATUS_CONFIG[dataForm.status]?.text || '未知';
-}
-const getStatusTips = () => {
-    return STATUS_CONFIG[dataForm.status]?.tip || '';
-}
-//重置表单
-const resetForm = () => {
-    // 重置数据表单
-    Object.assign(dataForm, {
-        id: null,
-        title: '',
-        description: '',
-        content: '',
-        seo_keyword: '',
-        img_url: '',
-        category_id: null,
-        status: ARTICLE_STATUS.DRAFT,
-        sort_order: 1,
-        comment_switch: 1
-    });
-    // 清除图片文件
-    fileObj = null;
-    // 重置验证
-    formRef.value?.resetFields();
-};
 
+// 状态显示辅助
+const getStatusTagType = () => STATUS_CONFIG[dataForm.status]?.type || 'info'
+const getStatusText = () => STATUS_CONFIG[dataForm.status]?.text || '未知'
+const getStatusTips = () => STATUS_CONFIG[dataForm.status]?.tip || ''
+
+// 重置表单
+const resetForm = () => {
+    Object.assign(dataForm, {
+        id: null, title: '', description: '', content: '', seo_keyword: '', img_url: '',
+        category_id: null, status: ARTICLE_STATUS.DRAFT, sort_order: 1, comment_switch: 1
+    });
+    fileObj = null;
+    formRef.value?.resetFields();
+}
 </script>
 
-# 安装
+<!-- # 安装
 yarn add md-editor-v3@^7.1.0
 
 # 移除 wangeditor（如果不再用）
-yarn remove @wangeditor/editor @wangeditor/editor-for-vue
+yarn remove @wangeditor/editor @wangeditor/editor-for-vue -->

@@ -30,10 +30,10 @@
             <el-table-column prop="articleCount" label="文章数量" align="center" />
             <el-table-column fixed="right" label="操作" width="250">
                 <template #default="{ row }">
-                    <el-button v-if="hasPermission('content:create')" size="small" type="primary" plain @click="tableUtilRef.addOrUpdateHandle(undefined, { isSubcategory: true, parentCategoryName: row.name })">添加子类</el-button>
-                    <el-button v-if="hasPermission('content:update')" size="small" type="primary" @click="tableUtilRef.addOrUpdateHandle(row)">编辑</el-button>
-                    <icon-button v-if="hasPermission('content:delete')" :isDisabled="row.articleCount > 0" size="small" @confirm="tableUtilRef.deleteHandle(row.id)" />
-                    <el-tooltip v-if="hasPermission('content:delete') && row.articleCount > 0" :content="`该分类下有 ${row.articleCount} 篇文章，无法删除`" placement="top">
+                    <el-button v-if="hasPermission('category:create')" size="small" type="primary" plain @click="handleAddSub(row)">添加子类</el-button>
+                    <el-button v-if="hasPermission('category:update')" size="small" type="primary" @click="tableUtilRef.addOrUpdateHandle(row)">编辑</el-button>
+                    <icon-button v-if="hasPermission('category:delete')" :isDisabled="row.articleCount > 0" size="small" @confirm="tableUtilRef.deleteHandle(row.id)" />
+                    <el-tooltip v-if="hasPermission('category:delete') && row.articleCount > 0" :content="`该分类下有 ${row.articleCount} 篇文章，无法删除`" placement="top">
                         <el-icon class="hc-ml-5" style="vertical-align: -3px; color: #c0c4cc">
                             <Warning />
                         </el-icon>
@@ -53,6 +53,7 @@ import TableUtilRef from "@/libs/table.js";
 import { categorySer } from "@/API/blog/index.js";
 import addUpdate from "./popup/addOrUpdate.vue";
 import iconButton from "../../components/iconButton.vue";
+import { userState } from "@/store/modules/user.js";
 
 const expandRowKeysRef = ref([]);
 
@@ -61,11 +62,10 @@ let dataForm = reactive({
 }),
     tableDataRef = ref([]);
 
-// 计算属性
+// 计算属性：构建分类树
 const categoryTableData = computed(() => {
-    // 将分类数据转换为树形结构
     const buildTree = (categories, parentId = null) => {
-        const nodes = categories
+        return categories
             .filter(cat => cat.p_id === parentId)
             .map(cat => {
                 const children = buildTree(categories, cat.id)
@@ -76,21 +76,14 @@ const categoryTableData = computed(() => {
                 }
             })
             .sort((a, b) => a.sort_order - b.sort_order)
-
-        return nodes
     }
     return buildTree(tableDataRef.value)
 })
 
-// 权限检查函数
-const hasPermission = (permission) => {
-    // 这里需要根据您的权限系统实现
-    const userPermissions = ['content:create', 'content:update', 'content:delete', 'content:read'] // 模拟权限
-    return userPermissions.includes(permission)
-}
+// 权限检查
+const hasPermission = (permission) => userState.info?.permissions?.includes(permission)
 
 const expandAll = () => {
-    // 获取所有行的key
     const allKeys = [];
     const collectKeys = (nodes) => {
         nodes.forEach(node => {
@@ -106,36 +99,35 @@ const expandAll = () => {
     expandRowKeysRef.value = allKeys;
 }
 
-// 获取表格数据
+// 点击「添加子类」按钮：把父分类名称和 id 一起传给弹窗
+const handleAddSub = (row) => {
+    tableUtilRef.addOrUpdateHandle(
+        undefined,
+        {
+            isSubcategory: true,
+            parentCategoryName: row.name,
+            parentCategoryId: Number(row.id),
+        }
+    )
+}
+
+// 获取表格数据（接后端）
 const getData = () => {
     loading.value = true;
-    categorySer._getData(dataForm).then(({ data }) => {
-        tableDataRef.value = [
-            { id: 1, name: '技术文章', p_id: null, sort_order: 1, articleCount: 15, createdAt: '2024-01-01T10:00:00' },
-            { id: 2, name: '生活随笔', p_id: null, sort_order: 2, articleCount: 8, createdAt: '2024-01-02T10:00:00' },
-            { id: 3, name: '前端开发', p_id: 1, sort_order: 1, articleCount: 10, createdAt: '2024-01-03T10:00:00' },
-            { id: 4, name: '后端开发', p_id: 1, sort_order: 2, articleCount: 5, createdAt: '2024-01-04T10:00:00' },
-            { id: 5, name: 'Vue.js', p_id: 3, sort_order: 1, articleCount: 6, createdAt: '2024-01-05T10:00:00' },
-            { id: 6, name: 'React', p_id: 3, sort_order: 2, articleCount: 4, createdAt: '2024-01-06T10:00:00' },
-            { id: 7, name: 'Node.js', p_id: 4, sort_order: 1, articleCount: 3, createdAt: '2024-01-07T10:00:00' },
-            { id: 8, name: '旅行见闻', p_id: 2, sort_order: 1, articleCount: 5, createdAt: '2024-01-08T10:00:00' },
-            { id: 9, name: '读书笔记', p_id: 2, sort_order: 2, articleCount: 3, createdAt: '2024-01-09T10:00:00' },
-            { id: 10, name: 'Python', p_id: 4, sort_order: 2, articleCount: 0, createdAt: '2024-01-10T10:00:00' }
-        ];
+    categorySer._getData(dataForm).then((res) => {
+        tableDataRef.value = res.data || [];
+        loading.value = false;
+    }).catch(() => {
         loading.value = false;
     });
 },
-    searchDataHandle = () => {
-        getData();
-    }
+searchDataHandle = () => {
+    getData();
+}
 
 const tableUtilRef = new TableUtilRef({
-    fns: {
-        getData,
-    },
-    mixinViewModuleOptions: {
-        deleteURL: "/category/del",
-    }
+    fns: { getData },
+    mixinViewModuleOptions: { deleteURL: "/category/del" }
 }),
     { loading, headercellStyle, addOrUpdateRef, addOrUpdateVisible } = tableUtilRef;
 

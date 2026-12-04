@@ -13,52 +13,73 @@
         </el-form>
         <template #footer>
             <el-button @click="visibleRef = false">取消</el-button>
-            <el-button @click="submitForm">提交审核</el-button>
+            <el-button type="primary" :loading="submittingRef" @click="submitForm">提交审核</el-button>
         </template>
     </el-dialog>
 </template>
+
 <script setup>
 import { nextTick, reactive, ref } from "vue";
 import { ElMessage } from 'element-plus'
-import { categorySer } from '@/API/blog/index.js'
+import { articleSer } from '@/API/blog/index.js'
 
-let visibleRef = ref(true),
+// 弹窗默认关闭
+let visibleRef = ref(false),
     formRef = ref(null),
+    submittingRef = ref(false),
+    // 审核结果默认通过，审核意见默认空
     dataForm = reactive({
+        id: null,
         comment: '',
         result: 'approve',
     }),
+    // 显示在标题里的文章标题
     titleRef = ref(''),
     emit = defineEmits(['closeDrawer']);
 
-const init = async (params, { title = ''}) => {
+// 初始化：params 里带 { result }，options 里带文章 { id, title }
+const init = async (params, { title = '', id = null } = {}) => {
     visibleRef.value = true;
-    await nextTick()
+    await nextTick();
     titleRef.value = title;
-    for (var key of Object.keys(dataForm)) {
-        if (params.hasOwnProperty(key)) {
-            dataForm[key] = params[key]
-        } else {
-            dataForm[key] = '';
-        }
+    dataForm.id = id;
+    // 结果优先用外部传的，否则默认 approve
+    dataForm.result = params?.result || 'approve';
+    dataForm.comment = '';
+}
+
+const submitForm = async () => {
+    if (submittingRef.value) return;
+    // 没 article id 直接报错
+    if (!dataForm.id) {
+        ElMessage.warning('文章 id 丢失，无法审核');
+        return;
     }
-},
-    submitForm = () => {
-        formRef.value.validate(async (valid) => {
-            if (!valid) return;
-            const { result } = dataForm;
-            try {
-                // 实际项目中调用API
-                ElMessage.success(`审核${result === 'approve' ? '通过' : '驳回'}成功`)
-                visibleRef.value = false;
-            } catch (error) {
-                console.error('审核操作失败:', error);
-                ElMessage.error('审核操作失败');
-            }finally {
-               emit("closeDrawer");
-            }
+    submittingRef.value = true;
+    try {
+        // 审核结果 → 目标状态
+        // approve → published（已发布）
+        // reject  → rejected（已驳回）
+        const targetStatus = dataForm.result === 'approve' ? 'published' : 'rejected';
+
+        // TODO：审核意见 comment 后端 Article 模型暂无字段存储，当前只更新状态
+        // 后续要存审核意见，需要在 blog_articles 表加 review_comment 字段
+        await articleSer._update({
+            id: dataForm.id,
+            status: targetStatus,
         });
+
+        ElMessage.success(`审核${dataForm.result === 'approve' ? '通过' : '驳回'}成功`);
+        visibleRef.value = false;
+        emit("closeDrawer");
+    } catch (error) {
+        console.error('审核操作失败:', error);
+        // 失败时不关弹窗，让用户看到错误
+        ElMessage.error(error?.msg || error?.message || '审核操作失败');
+    } finally {
+        submittingRef.value = false;
     }
+}
 
 defineExpose({
     init,

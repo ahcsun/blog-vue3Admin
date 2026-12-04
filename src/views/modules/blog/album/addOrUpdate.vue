@@ -1,14 +1,13 @@
 <template>
     <hc-container v-loading="loading">
-        <!-- 相册信息 -->
+         <!-- 相册信息 -->
         <el-descriptions :column="3" border class="hc-mb">
             <el-descriptions-item label="相册">{{ album.title }}</el-descriptions-item>
             <el-descriptions-item label="照片数">{{ photoList.length }}</el-descriptions-item>
-            <el-descriptions-item label="创建时间">{{ album.createTime }}</el-descriptions-item>
+            <el-descriptions-item label="创建时间">{{ album.created_at }}</el-descriptions-item>
             <el-descriptions-item label="描述" :span="3">{{ album.description || '—' }}</el-descriptions-item>
         </el-descriptions>
-
-        <!-- 工具栏 -->
+         <!-- 工具栏 -->
         <el-row type="flex" class="hc-mb row-form-search" justify="space-between" align="middle">
             <div>
                 <el-button @click="goBack">返回相册列表</el-button>
@@ -17,7 +16,6 @@
                 <el-button type="primary" @click="openDialog()">上传照片</el-button>
             </div>
         </el-row>
-
         <!-- 照片表格 -->
         <el-table :data="photoList" border>
             <el-table-column label="预览" width="110" align="center">
@@ -35,7 +33,6 @@
                 </template>
             </el-table-column>
         </el-table>
-
         <!-- 新增/编辑照片 -->
         <el-dialog v-model="dialogVisible" :title="editing ? '编辑照片' : '上传照片'" width="480px">
             <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
@@ -67,86 +64,81 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { albumSer, photoSer, uploadSer } from '@/API/blog/index.js'
 
 const route = useRoute()
 const router = useRouter()
-
 const loading = ref(false)
 const dialogVisible = ref(false)
 const editing = ref(null)
 const formRef = ref(null)
-
-const album = ref({
-    id: route.params.id,
-    title: '2025 春季出行',
-    description: '记录春天里那些温柔的光',
-    createTime: '2025-03-15'
-})
-
+const album = ref({})
 const photoList = ref([])
+const form = reactive({ id: null, url: '', title: '', taken_at: '', _file: null })
+const rules = { taken_at: [{ required: true, message: '请选择拍摄时间', trigger: 'change' }] }
 
-const form = reactive({
-    id: null,
-    url: '',
-    title: '',
-    taken_at: ''
-})
-
-const rules = {
-    taken_at: [{ required: true, message: '请选择拍摄时间', trigger: 'change' }]
-}
-
-// 静态数据，接口通后换成 /api/album/detail/:id
-function getData() {
+async function getData() {
     loading.value = true
-    setTimeout(() => {
-        photoList.value = [
-            { id: 1, url: 'https://gips1.baidu.com/it/u=3860686688,4131724238&fm=3074&app=3074&f=PNG', title: '晨光里的街道', taken_at: '2025-09-15 08:30:00' },
-            { id: 2, url: 'https://img0.baidu.com/it/u=414329699,248928823&fm=253&fmt=auto&app=120&f=JPEG', title: '咖啡与书', taken_at: '2025-09-15 10:15:00' },
-            { id: 3, url: 'https://q2.itc.cn/q_70/images03/20240917/abc0ff7c1ba74fc6999ad026fe2e33c0.png', title: '午后的猫', taken_at: '2025-09-15 14:20:00' },
-            { id: 4, url: 'https://gips1.baidu.com/it/u=3860686688,4131724238&fm=3074&app=3074&f=PNG', title: '窗外的绿', taken_at: '2025-09-15 16:45:00' }
-        ]
+    try {
+        const res = await albumSer._detail(route.params.id)
+        album.value = res.data || {}
+        photoList.value = res.data?.photos || []
+    } finally {
         loading.value = false
-    }, 200)
+    }
 }
 
 function openDialog(row) {
     editing.value = row || null
     if (row) {
-        Object.assign(form, row)
+        Object.assign(form, { id: row.id, url: row.url, title: row.title || '', taken_at: row.taken_at, _file: null })
     } else {
-        Object.assign(form, { id: null, url: '', title: '', taken_at: '' })
+        Object.assign(form, { id: null, url: '', title: '', taken_at: '', _file: null })
     }
     dialogVisible.value = true
 }
 
 function onPhotoChange(file) {
-    // TODO: 换成真实上传接口
     form.url = file.url || URL.createObjectURL(file.raw)
+    form._file = file.raw
 }
 
 function handleSave() {
-    formRef.value.validate((valid) => {
+    formRef.value.validate(async (valid) => {
         if (!valid) return
-        // TODO: 调创建/更新接口
-        ElMessage.success(editing.value ? '修改成功' : '上传成功')
-        dialogVisible.value = false
-        getData()
+        try {
+            if (editing.value) {
+                await photoSer._update(form.id, { title: form.title, taken_at: form.taken_at })
+            } else {
+                if (!form._file) { ElMessage.warning('请选择图片'); return }
+                const fd = new FormData()
+                fd.append('file', form._file)
+                const up = await uploadSer._uploadImg(fd, 'local')
+                await photoSer._create({
+                    album_id: route.params.id,
+                    url: up.data?.url,
+                    title: form.title,
+                    taken_at: form.taken_at
+                })
+            }
+            ElMessage.success(editing.value ? '修改成功' : '上传成功')
+            dialogVisible.value = false
+            getData()
+        } catch (e) { console.error(e) }
     })
 }
 
 function handleDelete(row) {
-    ElMessageBox.confirm(`确定删除「${row.title || '这张照片'}」吗？`, '提示', { type: 'warning' })
-        .then(() => {
+    ElMessageBox.confirm('确定删除这张照片吗？', '提示', { type: 'warning' })
+        .then(async () => {
+            await photoSer._del({ id: row.id })
             ElMessage.success('删除成功')
             getData()
         })
-        .catch(() => { })
+        .catch(() => {})
 }
 
-function goBack() {
-    router.push('/blog/album')
-}
+function goBack() { router.push('/blog/album') }
 
 onMounted(getData)
 </script>

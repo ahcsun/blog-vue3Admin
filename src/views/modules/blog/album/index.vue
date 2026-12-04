@@ -26,7 +26,7 @@
                 </template>
             </el-table-column>
             <el-table-column prop="photoCount" label="照片数" width="100" align="center" />
-            <el-table-column prop="createTime" label="创建时间" width="160" align="center" />
+            <el-table-column prop="created_at" label="创建时间" width="180" align="center" />
             <el-table-column label="操作" width="260" align="center" fixed="right">
                 <template #default="{ row }">
                     <el-button size="small" type="primary" @click="handleManagePhotos(row)">管理照片</el-button>
@@ -71,104 +71,74 @@
 </template>
 
 <script setup>
-import { ref, reactive } from 'vue'
+import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
-//component
-import hcPagination from "../../components/hcPagination.vue";
+import hcPagination from "../../components/hcPagination.vue"
+import { albumSer, uploadSer } from '@/API/blog/index.js'
 
 const router = useRouter()
-
 const loading = ref(false)
 const dialogVisible = ref(false)
 const editing = ref(null)
-const total = ref(3)
+const total = ref(0)
 const formRef = ref(null)
+const list = ref([])
+const dataForm = reactive({ page: 1, limit: 10, keyword: '' })
+const form = reactive({ id: null, title: '', description: '', cover: '', _file: null })
+const rules = { title: [{ required: true, message: '请输入相册标题', trigger: 'blur' }] }
 
-const dataForm = reactive({
-    page: 1,
-    limit: 10,
-    keyword: ''
-})
-
-const form = reactive({
-    id: null,
-    title: '',
-    description: '',
-    cover: ''
-})
-
-const rules = {
-    title: [{ required: true, message: '请输入相册标题', trigger: 'blur' }]
-}
-
-// 静态数据，接口通后换成 /api/album/list
-const list = ref([
-    {
-        id: 1,
-        title: '2025 春季出行',
-        description: '记录春天里那些温柔的光',
-        cover: 'https://gips1.baidu.com/it/u=3860686688,4131724238&fm=3074&app=3074&f=PNG',
-        photoCount: 15,
-        createTime: '2025-03-15'
-    },
-    {
-        id: 2,
-        title: '山间清晨',
-        description: '一次说走就走的露营',
-        cover: 'https://q2.itc.cn/q_70/images03/20240917/abc0ff7c1ba74fc6999ad026fe2e33c0.png',
-        photoCount: 6,
-        createTime: '2025-08-25'
-    },
-    {
-        id: 3,
-        title: '城市夜景',
-        description: '夜灯初上的街道',
-        cover: '',
-        photoCount: 0,
-        createTime: '2025-09-01'
-    }
-])
-
-function getData() {
+async function getData() {
     loading.value = true
-    setTimeout(() => {
+    try {
+        const res = await albumSer._getData({ page: dataForm.page, page_size: dataForm.limit, keyword: dataForm.keyword })
+        list.value = res.data?.list || []
+        total.value = res.data?.meta?.total || 0
+    } finally {
         loading.value = false
-    }, 200)
+    }
 }
 
 function openDialog(row) {
     editing.value = row || null
     if (row) {
-        Object.assign(form, row)
+        Object.assign(form, { id: row.id, title: row.title, description: row.description || '', cover: row.cover || '', _file: null })
     } else {
-        Object.assign(form, { id: null, title: '', description: '', cover: '' })
+        Object.assign(form, { id: null, title: '', description: '', cover: '', _file: null })
     }
     dialogVisible.value = true
 }
 
 function onCoverChange(file) {
-    // TODO: 换成真实上传接口
     form.cover = file.url || URL.createObjectURL(file.raw)
+    form._file = file.raw
 }
 
 function handleSave() {
-    formRef.value.validate((valid) => {
+    formRef.value.validate(async (valid) => {
         if (!valid) return
-        // TODO: 调创建/更新接口
-        ElMessage.success(editing.value ? '修改成功' : '创建成功')
-        dialogVisible.value = false
-        getData()
+        try {
+            let coverUrl = form.cover
+            if (form._file) {
+                const fd = new FormData()
+                fd.append('file', form._file)
+                const res = await uploadSer._uploadImg(fd, 'local')
+                coverUrl = res.data?.url || coverUrl
+            }
+            if (editing.value) {
+                await albumSer._update(form.id, { title: form.title, description: form.description, cover: coverUrl })
+            } else {
+                await albumSer._create({ title: form.title, description: form.description, cover: coverUrl })
+            }
+            ElMessage.success(editing.value ? '修改成功' : '创建成功')
+            dialogVisible.value = false
+            getData()
+        } catch (e) { console.error(e) }
     })
 }
 
 function handleManagePhotos(row) {
-    router.push({
-        name: "blog-album-addOrEdit",
-        params: {
-            id: String(row.id) || null,
-        },
-    });
+    router.push({ name: "blog-album-addOrEdit", params: { id: String(row.id) } })
 }
 
 function handleDelete(row) {
@@ -177,12 +147,13 @@ function handleDelete(row) {
         return
     }
     ElMessageBox.confirm(`确定删除相册「${row.title}」吗？`, '提示', { type: 'warning' })
-        .then(() => {
+        .then(async () => {
+            await albumSer._del({ id: row.id })
             ElMessage.success('删除成功')
             getData()
         })
-        .catch(() => { })
+        .catch(() => {})
 }
 
-getData()
+onMounted(getData)
 </script>
