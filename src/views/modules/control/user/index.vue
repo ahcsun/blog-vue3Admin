@@ -78,6 +78,7 @@ const tableUtilRef = new TableUtilRef({
   },
   mixinViewModuleOptions: {
     getPublicURL: "/user",
+    delFormat: "path"
   }
 }),
   { loading, headercellStyle, addOrUpdateRef, addOrUpdateVisible, statusFilter, statusFilterText } = tableUtilRef;

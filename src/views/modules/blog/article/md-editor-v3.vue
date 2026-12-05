@@ -22,8 +22,7 @@
                     :on-change="onChangeByPicture">
                     <img v-if="dataForm.img_url" :src="dataForm.img_url" width="80" height="80" class="avatar" />
                     <i v-else class="el-icon-plus avatar-uploader-icon" />
-                    <el-button v-if="dataForm.img_url" type="danger" size="small"
-                        @click.stop="removeCoverImage">移除</el-button>
+                    <el-button v-if="dataForm.img_url" type="danger" size="small" @click.stop="removeCoverImage">移除</el-button>
                     <template #tip>
                         <div class="el-upload__tip">支持 jpg/png/jpeg 格式，文件大小不超过 500KB</div>
                     </template>

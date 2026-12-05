@@ -51,20 +51,36 @@
                         show-word-limit />
                 </el-form-item>
                 <el-form-item label="封面">
-                    <el-upload class="avatar-uploader" accept=".jpg,.jpeg,.png" action="none" :limit="1"
-                        :show-file-list="false" :auto-upload="false" :on-change="onCoverChange">
+                    <el-upload
+                        class="avatar-uploader"
+                        ref="uploadObj"
+                        accept=".jpg,.jpeg,.png,.gif"
+                        action="none"
+                        :limit="1"
+                        :show-file-list="false"
+                        :auto-upload="false"
+                        :on-exceed="handleExceed"
+                        :on-change="onCoverChange"
+                    >
                         <img v-if="form.cover" :src="form.cover"
                             style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;" />
                         <i v-else class="el-icon-plus avatar-uploader-icon" />
+                        <el-button
+                            v-if="form.cover"
+                            type="danger"
+                            size="small"
+                            style="margin-left: 10px;"
+                            @click.stop="removeCover"
+                        >移除</el-button>
                         <template #tip>
-                            <div class="el-upload__tip">支持 jpg/png/jpeg，不超过 500KB</div>
+                            <div class="el-upload__tip">支持 jpg/png/jpeg/gif，不超过 500KB</div>
                         </template>
                     </el-upload>
                 </el-form-item>
             </el-form>
             <template #footer>
                 <el-button @click="dialogVisible = false">取消</el-button>
-                <el-button type="primary" @click="handleSave">保存</el-button>
+                <el-button type="primary" :loading="submittingRef" @click="handleSave">保存</el-button>
             </template>
         </el-dialog>
     </hc-container>
@@ -83,10 +99,16 @@ const dialogVisible = ref(false)
 const editing = ref(null)
 const total = ref(0)
 const formRef = ref(null)
+const uploadObj = ref(null)
+const submittingRef = ref(false)
 const list = ref([])
 const dataForm = reactive({ page: 1, limit: 10, keyword: '' })
 const form = reactive({ id: null, title: '', description: '', cover: '', _file: null })
 const rules = { title: [{ required: true, message: '请输入相册标题', trigger: 'blur' }] }
+
+// 文件大小上限 500KB（和后端 multer 保持一致）
+const MAX_SIZE_MB = 0.5
+const ALLOWED_EXT = ['png', 'gif', 'jpg', 'jpeg']
 
 async function getData() {
     loading.value = true
@@ -106,17 +128,52 @@ function openDialog(row) {
     } else {
         Object.assign(form, { id: null, title: '', description: '', cover: '', _file: null })
     }
+    // 清掉 el-upload 内部的旧文件，避免下次打开时残留
+    uploadObj.value?.clearFiles()
     dialogVisible.value = true
 }
 
+// el-upload 选择文件时的前端校验
 function onCoverChange(file) {
-    form.cover = file.url || URL.createObjectURL(file.raw)
+    const fileExt = file.name.replace(/.+\./, '').toLowerCase()
+    const isLtMax = file.size / 1024 / 1024 < MAX_SIZE_MB
+    const isAllowed = ALLOWED_EXT.includes(fileExt)
+
+    if (!isAllowed) {
+        ElMessage({ type: 'warning', message: `不能上传 ${fileExt} 类型的文件` })
+        uploadObj.value?.clearFiles()
+        return false
+    }
+    if (!isLtMax) {
+        ElMessage({ type: 'warning', message: `上传文件大小不能超过 ${MAX_SIZE_MB * 1024}KB` })
+        uploadObj.value?.clearFiles()
+        return false
+    }
+
+    // 校验通过才赋值，校验失败不赋值，避免闪烁
+    form.cover = file.url
     form._file = file.raw
+    return true
 }
 
-function handleSave() {
+// 已选 1 个文件时再选新文件，替换旧文件
+function handleExceed(files) {
+    uploadObj.value?.clearFiles()
+    uploadObj.value?.handleStart(files[0])
+}
+
+// 移除封面
+function removeCover() {
+    form.cover = ''
+    form._file = null
+    uploadObj.value?.clearFiles()
+}
+
+async function handleSave() {
+    if (submittingRef.value) return
     formRef.value.validate(async (valid) => {
         if (!valid) return
+        submittingRef.value = true
         try {
             let coverUrl = form.cover
             if (form._file) {
@@ -133,7 +190,11 @@ function handleSave() {
             ElMessage.success(editing.value ? '修改成功' : '创建成功')
             dialogVisible.value = false
             getData()
-        } catch (e) { console.error(e) }
+        } catch (e) {
+            console.error(e)
+        } finally {
+            submittingRef.value = false
+        }
     })
 }
 
@@ -155,5 +216,5 @@ function handleDelete(row) {
         .catch(() => {})
 }
 
-onMounted(getData)
+onMounted(getData);
 </script>

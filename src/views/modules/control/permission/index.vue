@@ -104,7 +104,7 @@ const tableUtilRef = new TableUtilRef({
     getData,
   },
   mixinViewModuleOptions: {
-    getPublicURL: "/permission",
+    delFormat: "/permission",
   }
 }),
   { loading, headercellStyle, addOrUpdateRef, addOrUpdateVisible } = tableUtilRef;

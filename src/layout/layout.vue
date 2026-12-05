@@ -5,9 +5,9 @@
     <!-- 主体内容 -->
     <div class="hc-layout-header-aside-content">
       <!-- 顶栏 -->
-      <header class="hc-theme-header"  :style="{ opacity: searchActive ? 0.5 : 1 }">
+      <header class="hc-theme-header" :style="{ opacity: searchActive ? 0.5 : 1 }">
         <!-- 左侧-->
-        <router-link to="/index" class="logo-group" :style="{ width: menuState.asideCollapse ? asideWidtd2ollapse : asideWidth,}">
+        <router-link to="/index" class="logo-group" :style="{ width: menuState.asideCollapse ? asideWidtd2ollapse : asideWidth, }">
           <img v-if="menuState.asideCollapse" :src="`${$baseUrl}image/theme/${themeActiveSetting.name}/logo/icon-only.png`" />
           <img v-else :src="`${$baseUrl}image/theme/${themeActiveSetting.name}/logo/all.png`" />
         </router-link>
@@ -15,10 +15,10 @@
           <hc-icon name="bars" />
         </div>
         <!-- 菜单 -->
-        <hc-menu-header/>
+        <hc-menu-header />
         <!-- 右侧 -->
         <div class="hc-header-right">
-          <hc-header-search @click="handleSearchClick"/>
+          <hc-header-search @click="handleSearchClick" />
           <hc-header-monitor />
           <hc-header-backup />
           <hc-header-log />
@@ -30,7 +30,7 @@
       <!-- 下面主体 -->
       <section class="hc-theme-container">
         <!--侧边栏 -->
-        <aside ref="aside" class="hc-theme-container-aside" :style="{ width: menuState.asideCollapse ? asideWidtd2ollapse : asideWidth, opacity: searchActive ? 0.5 : 1}">
+        <aside ref="aside" class="hc-theme-container-aside" :style="{ width: menuState.asideCollapse ? asideWidtd2ollapse : asideWidth, opacity: searchActive ? 0.5 : 1 }">
           <hc-menu-side />
         </aside>
         <!-- 主体 -->
@@ -38,7 +38,7 @@
           <!-- 搜索 -->
           <transition name="fade-scale">
             <div v-if="searchActive" class="hc-theme-container-main-layer flex-def">
-              <hc-panel-search ref="panelSearch" @close="searchPanelClose"/>
+              <hc-panel-search ref="panelSearch" @close="searchPanelClose" />
             </div>
           </transition>
           <!-- 内容 -->
@@ -99,24 +99,25 @@ const { searchActive, handleSearchClick, searchPanelClose } = useSearch(panelSea
 
 // 加载状态
 var asideWidth = "200px", // [侧边栏宽度] 正常状态
-    asideWidtd2ollapse = "65px"; // [侧边栏宽度] 折叠状态
+  asideWidtd2ollapse = "65px"; // [侧边栏宽度] 折叠状态
 
 const keepAlive = computed(() => pageState.keepAlive),
-      //皮肤激活设置
-      themeActiveSetting = computed(() => themeStore.activeSetting()),
-      /**
-       * @description 最外层容器的背景图片样式
-       */
-      styleLayoutMainGroup = computed(() => {
-        return {
-          ...(themeActiveSetting.value.backgroundImage ? { backgroundImage: `url('${import.meta.env.BASE_URL}${themeActiveSetting.value.backgroundImage }')`,} : {}),
-        };
-      });
+  //皮肤激活设置
+  themeActiveSetting = computed(() => themeStore.activeSetting()),
+  /**
+   * @description 最外层容器的背景图片样式
+   */
+  styleLayoutMainGroup = computed(() => {
+    return {
+      ...(themeActiveSetting.value.backgroundImage ? { backgroundImage: `url('${import.meta.env.BASE_URL}${themeActiveSetting.value.backgroundImage}')`, } : {}),
+    };
+});
 
+//获取用户信息
 const getUserInfo = async () => {
-        const resp = await sysAccountService.getInfo();
-        if (resp?.data) userStore.set(resp.data);
-      };
+  const resp = await sysAccountService.getInfo();
+  userStore.set(resp.data);
+};
 
 getUserInfo();
 </script>

@@ -236,13 +236,11 @@ const handleLogin = debounce(async () => {
     isLoadingRef.value = true;
     const { username, password, code } = loginForm;
 
-    const response = await sysAccountService.login({
+    await userStore.login({
       email: username.trim(),
       password,
       code
     });
-
-    await userStore.login(response.data);
 
     // 记住我功能
     if (rememberMe.value) {

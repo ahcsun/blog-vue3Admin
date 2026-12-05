@@ -1,7 +1,7 @@
 export default [
     {
         path: '/blog-article-addOrEdit/:id?',
-        component: () => import('@/views/modules/blog/article/addOrUpdate.vue'),
+        component: () => import('@/views/modules/blog/article/md-editor-v3.vue'),
         name: 'blog-article-addOrEdit',
         meta: {
             title: '创建文章',

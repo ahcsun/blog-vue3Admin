@@ -27,7 +27,7 @@
 
 <script setup>
 import { nextTick, reactive, ref } from "vue";
-import { ElMessageBox, ElMessage } from 'element-plus'
+import { ElMessageBox } from 'element-plus'
 import { categorySer } from '@/API/blog/index.js'
 
 const props = defineProps({
@@ -89,14 +89,8 @@ const submitForm = async () => {
     if (!valid) return;
     submittingRef.value = true;
     const { id } = dataForm;
-    // 提交前处理：p_id 空字符串转 null，数字字符串转数字
-    const payload = {
-      ...dataForm,
-      p_id: dataForm.p_id === '' || dataForm.p_id === undefined ? null : Number(dataForm.p_id),
-      sort_order: Number(dataForm.sort_order),
-    };
     try {
-      await (id ? categorySer._update(payload) : categorySer._create(payload));
+      await (id ? categorySer._update(dataForm) : categorySer._create(dataForm));
       ElMessageBox.confirm(`${id ? '更新' : '创建'}成功，是否退出${id ? '编辑' : '新增'}分类页面`, "提示", {
         confirmButtonText: "确定",
         cancelButtonText: "取消",
@@ -108,7 +102,6 @@ const submitForm = async () => {
     } catch (err) {
       // 不 throw，避免打断 Vue 生命周期；后端错误已由 catchError 统一处理
       console.error('分类保存失败:', err);
-      ElMessage.error(err?.msg || err?.message || '保存失败');
     } finally {
       submittingRef.value = false;
     }

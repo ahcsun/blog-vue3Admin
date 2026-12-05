@@ -1,13 +1,13 @@
 <template>
     <hc-container v-loading="loading">
-         <!-- 相册信息 -->
+        <!-- 相册信息 -->
         <el-descriptions :column="3" border class="hc-mb">
             <el-descriptions-item label="相册">{{ album.title }}</el-descriptions-item>
             <el-descriptions-item label="照片数">{{ photoList.length }}</el-descriptions-item>
             <el-descriptions-item label="创建时间">{{ album.created_at }}</el-descriptions-item>
             <el-descriptions-item label="描述" :span="3">{{ album.description || '—' }}</el-descriptions-item>
         </el-descriptions>
-         <!-- 工具栏 -->
+        <!-- 工具栏 -->
         <el-row type="flex" class="hc-mb row-form-search" justify="space-between" align="middle">
             <div>
                 <el-button @click="goBack">返回相册列表</el-button>
@@ -37,11 +37,31 @@
         <el-dialog v-model="dialogVisible" :title="editing ? '编辑照片' : '上传照片'" width="480px">
             <el-form ref="formRef" :model="form" :rules="rules" label-width="80px">
                 <el-form-item label="图片">
-                    <el-upload class="avatar-uploader" accept=".jpg,.jpeg,.png" action="none" :limit="1"
-                        :show-file-list="false" :auto-upload="false" :on-change="onPhotoChange">
+                    <el-upload
+                        class="avatar-uploader"
+                        ref="uploadObj"
+                        accept=".jpg,.jpeg,.png,.gif"
+                        action="none"
+                        :limit="1"
+                        :show-file-list="false"
+                        :auto-upload="false"
+                        :on-exceed="handleExceed"
+                        :on-change="onPhotoChange"
+                        :disabled="!!editing"
+                    >
                         <img v-if="form.url" :src="form.url"
                             style="width: 120px; height: 120px; object-fit: cover; border-radius: 4px;" />
                         <i v-else class="el-icon-plus avatar-uploader-icon" />
+                        <el-button
+                            v-if="form.url && !editing"
+                            type="danger"
+                            size="small"
+                            style="margin-left: 10px;"
+                            @click.stop="removePhoto"
+                        >移除</el-button>
+                        <template #tip>
+                            <div class="el-upload__tip">支持 jpg/png/jpeg/gif，不超过 500KB</div>
+                        </template>
                     </el-upload>
                 </el-form-item>
                 <el-form-item label="标题">
@@ -54,7 +74,7 @@
             </el-form>
             <template #footer>
                 <el-button @click="dialogVisible = false">取消</el-button>
-                <el-button type="primary" @click="handleSave">保存</el-button>
+                <el-button type="primary" :loading="submittingRef" @click="handleSave">保存</el-button>
             </template>
         </el-dialog>
     </hc-container>
@@ -72,10 +92,16 @@ const loading = ref(false)
 const dialogVisible = ref(false)
 const editing = ref(null)
 const formRef = ref(null)
+const uploadObj = ref(null)
+const submittingRef = ref(false)
 const album = ref({})
 const photoList = ref([])
 const form = reactive({ id: null, url: '', title: '', taken_at: '', _file: null })
 const rules = { taken_at: [{ required: true, message: '请选择拍摄时间', trigger: 'change' }] }
+
+// 文件大小上限 500KB（和后端 multer 保持一致）
+const MAX_SIZE_MB = 0.5
+const ALLOWED_EXT = ['png', 'gif', 'jpg', 'jpeg']
 
 async function getData() {
     loading.value = true
@@ -95,22 +121,59 @@ function openDialog(row) {
     } else {
         Object.assign(form, { id: null, url: '', title: '', taken_at: '', _file: null })
     }
+    uploadObj.value?.clearFiles()
     dialogVisible.value = true
 }
 
+// el-upload 选择文件时的前端校验
 function onPhotoChange(file) {
-    form.url = file.url || URL.createObjectURL(file.raw)
+    const fileExt = file.name.replace(/.+\./, '').toLowerCase()
+    const isLtMax = file.size / 1024 / 1024 < MAX_SIZE_MB
+    const isAllowed = ALLOWED_EXT.includes(fileExt)
+
+    if (!isAllowed) {
+        ElMessage({ type: 'warning', message: `不能上传 ${fileExt} 类型的文件` })
+        uploadObj.value?.clearFiles()
+        return false
+    }
+    if (!isLtMax) {
+        ElMessage({ type: 'warning', message: `上传文件大小不能超过 ${MAX_SIZE_MB * 1024}KB` })
+        uploadObj.value?.clearFiles()
+        return false
+    }
+
+    form.url = file.url
     form._file = file.raw
+    return true
 }
 
-function handleSave() {
+// 已选 1 个文件时再选新文件，替换旧文件
+function handleExceed(files) {
+    uploadObj.value?.clearFiles()
+    uploadObj.value?.handleStart(files[0])
+}
+
+// 移除照片（仅新建时）
+function removePhoto() {
+    form.url = ''
+    form._file = null
+    uploadObj.value?.clearFiles()
+}
+
+async function handleSave() {
+    if (submittingRef.value) return
     formRef.value.validate(async (valid) => {
         if (!valid) return
+        submittingRef.value = true
         try {
             if (editing.value) {
                 await photoSer._update(form.id, { title: form.title, taken_at: form.taken_at })
             } else {
-                if (!form._file) { ElMessage.warning('请选择图片'); return }
+                if (!form._file) {
+                    ElMessage.warning('请选择图片')
+                    submittingRef.value = false
+                    return
+                }
                 const fd = new FormData()
                 fd.append('file', form._file)
                 const up = await uploadSer._uploadImg(fd, 'local')
@@ -124,7 +187,11 @@ function handleSave() {
             ElMessage.success(editing.value ? '修改成功' : '上传成功')
             dialogVisible.value = false
             getData()
-        } catch (e) { console.error(e) }
+        } catch (e) {
+            console.error(e)
+        } finally {
+            submittingRef.value = false
+        }
     })
 }
 
@@ -142,18 +209,3 @@ function goBack() { router.push('/blog/album') }
 
 onMounted(getData)
 </script>
-
-<style scoped>
-.el-icon-plus {
-    font-size: 24px;
-    line-height: 120px;
-    width: 120px;
-    height: 120px;
-    text-align: center;
-    border: 1px dashed #d9d9d9;
-    border-radius: 4px;
-    display: inline-block;
-    color: #8c939d;
-    cursor: pointer;
-}
-</style>

@@ -283,7 +283,7 @@ const handleStatusChange = async (article, command) => {
 // ==================== 其他方法 ======================
 const handleSelectionChange = (selection) => { selectedArticles.value = selection }
 const getStatusConfig = (status) => STATUS_CONFIG[status] || { text: '未知', type: 'info' }
-const handleViewArticle = (article) => { window.open(`/blog/article/${article.id}`, '_blank') }
+const handleViewArticle = (article) => { window.open(`/blog-article-addOrEdit/${article.id}`, '_blank') }
 
 // 打开审核弹窗：把 result 和 article（含 id、title）一起传
 const showReviewDialog = (article, result) => {
@@ -314,20 +314,8 @@ const addOrUpdateByRouter = (article) => {
 // ==================== 初始化 ========================
 const getData = () => {
     loading.value = true
-    if (!hasPermission('content:read')) {
-        tableDataRef.value = []
-        totalRef.value = 0
-        loading.value = false
-        return
-    }
-    const params = {
-        page: dataForm.page,
-        limit: dataForm.limit,
-        status: dataForm.status || undefined,
-        category_id: dataForm.category_id || undefined,
-        keyword: dataForm.keyword || undefined
-    }
-    articleSer._getData(params).then((res) => {
+    console.log("权限========>",!hasPermission('content:read'))
+    articleSer._getData(dataForm).then((res) => {
         tableDataRef.value = res.data?.list || []
         totalRef.value = res.data?.meta?.total || 0
         loading.value = false
@@ -335,6 +323,7 @@ const getData = () => {
         loading.value = false
     })
 }
+
 const getCategoryList = async () => {
     const res = await categorySer._getData()
     categoriesRef.value = res.data || []

@@ -9,6 +9,7 @@ export default class TableUtilRef {
       mixinViewModuleOptions: {
         activatedIsNeed: true, // 此页面是否在激活（进入）时，调用查询数据列表接口？
         getPublicURL: "", // 公共，API地址
+        delFormat: "body", //删除接口默认body传参api风格
         deleteURL: "", // 删除接口，API地址
         renameURL: "", //重命名，API地址
         deleteIsBatch: false, // 删除接口，是否需要批量？
@@ -45,10 +46,10 @@ export default class TableUtilRef {
   deleteHandle(id) {
     this.loading.value = true;
     const {
-      mixinViewModuleOptions: { getPublicURL, deleteURL },
+      mixinViewModuleOptions: { getPublicURL, deleteURL, delFormat },
     } = this.tableSetting;
     request({
-      url: getPublicURL + `${deleteURL}/${id}`,
+      url: getPublicURL + {'body' : deleteURL, 'path' : `${deleteURL}/${id}`}[delFormat],
       method: "delete",
       data: { id }
     })

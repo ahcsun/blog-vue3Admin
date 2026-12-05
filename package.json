@@ -8,8 +8,6 @@
         "preview": "vite preview"
     },
     "dependencies": {
-        "@wangeditor/editor": "^5.1.23",
-        "@wangeditor/editor-for-vue": "^5.1.12",
         "axios": "^1.11.0",
         "better-scroll": "^2.4.2",
         "element-plus": "2.2.0",
@@ -17,6 +15,7 @@
         "hotkeys-js": "3.6.11",
         "js-cookie": "^3.0.1",
         "lodash": "^4.17.21",
+        "md-editor-v3": "^7.1.0",
         "nprogress": "^0.2.0",
         "qs": "^6.10.3",
         "vue": "^3.2.47",

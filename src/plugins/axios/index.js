@@ -87,8 +87,8 @@ service.interceptors.response.use(response => {
     }
 }, error => {
     const { response } = error;
-    if ([401, 403].includes(response?.status)) {
-        ElMessageBox.confirm(`您的用户${{ '401': '信息已过期请重新登录', '403': '权限不足' }[response.status]}`, '确认退出', {
+    if ([401, 403].includes(response.status)) {
+        ElMessageBox.confirm(response.data.msg, '确认退出', {
             showCancelButton: false,
             closeOnClickModal: false,
             showClose: false,
@@ -98,7 +98,7 @@ service.interceptors.response.use(response => {
         })
         return Promise.reject(response.statusText);
     } else {
-        const errMsg = response?.data ? response.data.msg ? Array.isArray(response.data.msg) ? response.data.msg.join('\n') : response.data.msg : response.data : response?.statusText;
+        const errMsg = response.data ? response.data.msg ? Array.isArray(response.data.msg) ? response.data.msg.join('\n') : response.data.msg : response.data : response?.statusText;
         errorLog(errMsg);
         return Promise.reject(JSON.stringify(errMsg));
     }
