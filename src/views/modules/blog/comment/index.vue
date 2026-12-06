@@ -26,7 +26,7 @@
                     <el-tag v-else type="info">垃圾</el-tag>
                 </template>
             </el-table-column>
-            <el-table-column label="操作" width="250" align="center">
+            <el-table-column label="操作" width="250" fixed="right">
                 <template #default="{ row }">
                     <el-button v-if="row.status === 'pending'" link size="small" type="success"
                         @click="handleStatus(row, 'approved')">通过</el-button>
@@ -38,7 +38,7 @@
         </el-table>
 
         <div class="hc-mt hc-clearfix">
-            <hc-Pagination v-model:page="dataForm.page" v-model:limit="dataForm.limit" :total="total"
+            <hc-pagination v-model:page="dataForm.page" v-model:limit="dataForm.limit" :total="total"
                 @current="getData" />
         </div>
     </hc-container>
@@ -47,6 +47,7 @@
 <script setup>
 import { ref, reactive, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import hcPagination from "../../components/hcPagination.vue"
 import { commentSer } from '@/API/blog/index.js'
 
 const loading = ref(false)

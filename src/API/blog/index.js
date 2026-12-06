@@ -32,10 +32,13 @@ export const albumSer = {
   _del(data) { return request({ url: '/album/del', method: 'delete', data }) },
 }
 
+export const photoGroupSer = {
+  _create(data) { return request({ url: '/photo/group/create', method: 'post', data }) },
+  _update(id, data) { return request({ url: `/photo/group/${id}`, method: 'put', data }) },
+  _del(id) { return request({ url: `/photo/group/${id}`, method: 'delete' }) },
+}
+
 export const photoSer = {
-  _create(data) { return request({ url: '/photo/create', method: 'post', data }) },
-  _batchCreate(data) { return request({ url: '/photo/batch-create', method: 'post', data }) },
-  _batchDelete(data) { return request({ url: '/photo/batch-delete', method: 'post', data }) },
   _update(id, data) { return request({ url: `/photo/${id}`, method: 'put', data }) },
   _del(data) { return request({ url: '/photo/del', method: 'delete', data }) },
 }

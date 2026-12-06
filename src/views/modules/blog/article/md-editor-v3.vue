@@ -205,7 +205,7 @@ const uploadImage = async () => {
     try {
         const fd = new FormData()
         fd.append('file', fileObj.raw)
-        const res = await uploadSer._uploadImg(fd, 'qiniu')
+        const res = await uploadSer._uploadImg(fd, 'local')
         return res.data?.url || null
     } catch (error) {
         ElMessage.error('封面图上传失败')
