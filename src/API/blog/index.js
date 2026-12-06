@@ -34,6 +34,8 @@ export const albumSer = {
 
 export const photoSer = {
   _create(data) { return request({ url: '/photo/create', method: 'post', data }) },
+  _batchCreate(data) { return request({ url: '/photo/batch-create', method: 'post', data }) },
+  _batchDelete(data) { return request({ url: '/photo/batch-delete', method: 'post', data }) },
   _update(id, data) { return request({ url: `/photo/${id}`, method: 'put', data }) },
   _del(data) { return request({ url: '/photo/del', method: 'delete', data }) },
 }
@@ -42,6 +44,14 @@ export const uploadSer = {
   _uploadImg(formData, type = 'local') {
     return request({
       url: `/upload?type=${type}`,
+      method: 'post',
+      data: formData,
+      headers: { 'Content-Type': 'multipart/form-data' },
+    })
+  },
+  _uploadBatch(formData, type = 'local') {
+    return request({
+      url: `/upload/batch?type=${type}`,
       method: 'post',
       data: formData,
       headers: { 'Content-Type': 'multipart/form-data' },

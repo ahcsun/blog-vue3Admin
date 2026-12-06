@@ -314,7 +314,6 @@ const addOrUpdateByRouter = (article) => {
 // ==================== 初始化 ========================
 const getData = () => {
     loading.value = true
-    console.log("权限========>",!hasPermission('content:read'))
     articleSer._getData(dataForm).then((res) => {
         tableDataRef.value = res.data?.list || []
         totalRef.value = res.data?.meta?.total || 0

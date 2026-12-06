@@ -12,7 +12,7 @@ function encodeToken(token) {
 }
 
 // 记录和显示错误
-function errorLog(info) {
+function errorLog(info = '') {
     // 显示提示
     ElMessage({
         message: info,
@@ -98,7 +98,7 @@ service.interceptors.response.use(response => {
         })
         return Promise.reject(response.statusText);
     } else {
-        const errMsg = response.data ? response.data.msg ? Array.isArray(response.data.msg) ? response.data.msg.join('\n') : response.data.msg : response.data : response?.statusText;
+        const errMsg = response.data || response.statusText;
         errorLog(errMsg);
         return Promise.reject(JSON.stringify(errMsg));
     }

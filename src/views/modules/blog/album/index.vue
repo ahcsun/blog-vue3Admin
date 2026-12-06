@@ -62,16 +62,9 @@
                         :on-exceed="handleExceed"
                         :on-change="onCoverChange"
                     >
-                        <img v-if="form.cover" :src="form.cover"
-                            style="width: 80px; height: 80px; object-fit: cover; border-radius: 4px;" />
-                        <i v-else class="el-icon-plus avatar-uploader-icon" />
-                        <el-button
-                            v-if="form.cover"
-                            type="danger"
-                            size="small"
-                            style="margin-left: 10px;"
-                            @click.stop="removeCover"
-                        >移除</el-button>
+                        <img v-if="form.cover" :src="form.cover" />
+                        <el-icon v-else size="28px" class="avatar-uploader-plus"><Plus /></el-icon>
+                        <el-icon class="avatar-uploader-del" size="18px" v-if="form.cover" @click.stop="removeCover"><Close /></el-icon>
                         <template #tip>
                             <div class="el-upload__tip">支持 jpg/png/jpeg/gif，不超过 500KB</div>
                         </template>
@@ -90,6 +83,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import { Close, Plus } from '@element-plus/icons-vue'
 import hcPagination from "../../components/hcPagination.vue"
 import { albumSer, uploadSer } from '@/API/blog/index.js'
 
@@ -149,14 +143,13 @@ function onCoverChange(file) {
         uploadObj.value?.clearFiles()
         return false
     }
-
     // 校验通过才赋值，校验失败不赋值，避免闪烁
-    form.cover = file.url
+    form.cover = URL.createObjectURL(file.raw)
     form._file = file.raw
     return true
 }
 
-// 已选 1 个文件时再选新文件，替换旧文件
+// 已选 超出限制 1 个文件时再选新文件，替换旧文件
 function handleExceed(files) {
     uploadObj.value?.clearFiles()
     uploadObj.value?.handleStart(files[0])
@@ -216,5 +209,5 @@ function handleDelete(row) {
         .catch(() => {})
 }
 
-onMounted(getData);
+getData();
 </script>

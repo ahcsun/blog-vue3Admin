@@ -18,11 +18,11 @@
             </el-form-item>
             <el-form-item label="封面图">
                 <el-upload class="avatar-uploader" ref="uploadObj" accept=".jpg,.jpeg,.png" action="none" :limit="1"
-                    list-type="picture" :show-file-list="false" :auto-upload="false" :on-exceed="handleExceed"
+                    :show-file-list="false" :auto-upload="false" :on-exceed="handleExceed"
                     :on-change="onChangeByPicture">
-                    <img v-if="dataForm.img_url" :src="dataForm.img_url" width="80" height="80" class="avatar" />
-                    <i v-else class="el-icon-plus avatar-uploader-icon" />
-                    <el-button v-if="dataForm.img_url" type="danger" size="small" @click.stop="removeCoverImage">移除</el-button>
+                    <img v-if="dataForm.img_url" :src="dataForm.img_url" />
+                    <el-icon v-else size="28px" class="avatar-uploader-plus"><Plus /></el-icon>
+                    <el-icon class="avatar-uploader-del" size="18px" v-if="dataForm.img_url" @click.stop="removeCoverImage"><Close /></el-icon>
                     <template #tip>
                         <div class="el-upload__tip">支持 jpg/png/jpeg 格式，文件大小不超过 500KB</div>
                     </template>
@@ -50,11 +50,11 @@
                 <el-button type="primary" @click="handleSaveDraft" v-if="canSaveDraft">{{ saveDraftText }}</el-button>
                 <!-- 提交审核按钮 -->
                 <el-button type="primary" @click="submitForm('pending')" v-if="showSubmitButton">{{ submitButtonText
-                    }}</el-button>
+                }}</el-button>
                 <!-- 发布按钮 -->
                 <el-button type="primary" plain @click="submitForm('published')" v-if="showPublishButton">{{
                     publishButtonText
-                    }}</el-button>
+                }}</el-button>
                 <el-button @click="resetForm('dataForm')">重置</el-button>
             </el-row>
         </template>
@@ -64,6 +64,7 @@
 <script setup>
 import { reactive, ref, computed } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
+import { Close, Plus } from '@element-plus/icons-vue';
 import { MdEditor } from 'md-editor-v3';
 import 'md-editor-v3/lib/style.css';
 import { articleSer, categorySer, uploadSer } from "@/API/blog/index.js";
@@ -204,7 +205,7 @@ const uploadImage = async () => {
     try {
         const fd = new FormData()
         fd.append('file', fileObj.raw)
-        const res = await uploadSer._uploadImg(fd, 'local')
+        const res = await uploadSer._uploadImg(fd, 'qiniu')
         return res.data?.url || null
     } catch (error) {
         ElMessage.error('封面图上传失败')
@@ -231,7 +232,7 @@ const onChangeByPicture = (file) => {
         ElMessage({ message: `不能上传${fileExt}类型的文件`, type: 'warning' });
         return false;
     }
-    dataForm.img_url = file.url;
+    dataForm.img_url = URL.createObjectURL(file.raw);
     fileObj = file;
     return isFileExt;
 }
