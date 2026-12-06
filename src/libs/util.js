@@ -64,15 +64,6 @@ util.dateFormat = (fmt, date) => {
 	return fmt
 }
 
-util.formatTime = (value) => {
-  if (!value) {
-    return "";
-  }
-  var t = value.slice(7, 20);
-  var NewDtime = new Date(parseInt(t));
-  return dayjs(NewDtime).format("YYYY-M-D HH:mm");
-}
-
 util.formatTime = (value, pattern) => {
   if (!value) {
     return "";
@@ -81,6 +72,15 @@ util.formatTime = (value, pattern) => {
   var t = reg.exec(value)[0];
   var NewDtime = new Date(parseInt(t));
   return dayjs(NewDtime).format(pattern);
+}
+
+// 本地时间格式化：用 getFullYear 等本地方法，绝不 toISOString
+util.formatDateTime = (dateStr) => {
+  if (!dateStr) return ''
+  const d = new Date(dateStr)
+  if (isNaN(d.getTime())) return ''
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
 }
 
 util.extend = (target, source) => {

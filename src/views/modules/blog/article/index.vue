@@ -51,7 +51,9 @@
             <el-table-column label="作者" min-width="100" align="center" prop="author.username" />
             <el-table-column label="浏览" min-width="80" align="center" prop="browse_num" />
             <el-table-column label="点赞" min-width="80" align="center" prop="favorite_num" />
-            <el-table-column label="发布时间" min-width="150" align="center" prop="published_at" />
+            <el-table-column label="发布时间" min-width="150" align="center">
+                 <template #default="{ row }">{{util.formatDateTime(row.published_at) || '0000:00:00 00:00:00'}}</template>
+            </el-table-column>
             <el-table-column label="封面图" width="200" align="center">
                 <template #default="{ row }">
                     <img v-if="row.img_url" :src="row.img_url" width="50" height="50" :alt="row.title" />
@@ -104,6 +106,9 @@ import ReviewDialog from "./popup/ReviewDialog.vue";
 import TableUtilRef from "@/libs/table.js";
 //service
 import { categorySer, articleSer } from "@/API/blog/index.js";
+// util
+import util from "@/libs/util.js";
+// store
 import { userState } from "@/store/modules/user.js";
 // router
 const router = useRouter();

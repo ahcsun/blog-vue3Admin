@@ -26,7 +26,9 @@
                 </template>
             </el-table-column>
             <el-table-column prop="photoCount" label="照片数" width="100" align="center" />
-            <el-table-column prop="created_at" label="创建时间" width="180" align="center" />
+            <el-table-column label="创建时间" width="180" align="center">
+                <template #default="{ row }">{{util.formatDateTime(row.created_at)}}</template>
+            </el-table-column>
             <el-table-column label="操作" width="260" align="center" fixed="right">
                 <template #default="{ row }">
                     <el-button size="small" type="primary" @click="handleManagePhotos(row)">管理照片</el-button>
@@ -47,8 +49,7 @@
                     <el-input v-model="form.title" placeholder="相册标题" />
                 </el-form-item>
                 <el-form-item label="描述">
-                    <el-input v-model="form.description" type="textarea" :rows="3" placeholder="相册描述" maxlength="200"
-                        show-word-limit />
+                    <el-input v-model="form.description" type="textarea" :rows="3" placeholder="相册描述" maxlength="200" show-word-limit />
                 </el-form-item>
                 <el-form-item label="封面">
                     <el-upload
@@ -86,6 +87,8 @@ import { ElMessage, ElMessageBox } from 'element-plus'
 import { Close, Plus } from '@element-plus/icons-vue'
 import hcPagination from "../../components/hcPagination.vue"
 import { albumSer, uploadSer } from '@/API/blog/index.js'
+// util
+import util from "@/libs/util.js";
 
 const router = useRouter()
 const loading = ref(false)

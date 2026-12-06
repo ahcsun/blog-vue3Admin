@@ -26,7 +26,7 @@
         <template #default="{ row }">{{ row.title || '未命名' }}</template>
       </el-table-column>
       <el-table-column label="上传时间" width="180" align="center">
-        <template #default="{ row }">{{ formatDateTime(row.upload_time) }}</template>
+        <template #default="{ row }">{{ util.formatDateTime(row.upload_time) }}</template>
       </el-table-column>
       <el-table-column label="照片总数" width="100" align="center">
         <template #default="{ row }">{{ row.photos ? row.photos.length : 0 }}</template>
@@ -88,7 +88,7 @@
               style="width: 134px; height: 134px; object-fit: cover; border-radius: 4px; cursor: pointer;"
               @click="previewSingle(photo)" />
             <div style="font-size: 12px; color: #909399; margin-top: 4px; text-align: center;">
-              拍摄时间：{{ formatDateTime(photo.taken_at) || '未设置' }}
+              拍摄时间：{{ util.formatDateTime(photo.taken_at) || '未设置' }}
             </div>
             <div style="margin-top: 6px; display: flex; gap: 4px; justify-content: center;">
               <el-button size="small" type="primary" @click="editPhoto(photo)">改拍摄时间</el-button>
@@ -114,6 +114,8 @@ import { useRoute, useRouter } from 'vue-router'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { Plus } from '@element-plus/icons-vue'
 import { albumSer, photoGroupSer, photoSer, uploadSer } from '@/API/blog/index.js'
+// util
+import util from "@/libs/util.js";
 
 const route = useRoute()
 const router = useRouter()
@@ -140,15 +142,6 @@ const MAX_SIZE_MB = 5
 const ALLOWED_EXT = ['png', 'gif', 'jpg', 'jpeg']
 
 const totalPhotos = computed(() => groups.value.reduce((sum, g) => sum + (g.photos?.length || 0), 0))
-
-// 本地时间格式化：用 getFullYear 等本地方法，绝不 toISOString
-function formatDateTime(dateStr) {
-  if (!dateStr) return ''
-  const d = new Date(dateStr)
-  if (isNaN(d.getTime())) return ''
-  const pad = (n) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`
-}
 
 async function getData() {
   loading.value = true
@@ -264,7 +257,7 @@ async function editGroup(group) {
     const { value: uploadTime } = await ElMessageBox.prompt('请输入上传时间', '编辑上传时间', {
       confirmButtonText: '确定',
       cancelButtonText: '取消',
-      inputValue: formatDateTime(group.upload_time),
+      inputValue: util.formatDateTime(group.upload_time),
       inputPattern: /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})?$/,
       inputErrorMessage: '格式：YYYY-MM-DD HH:mm:ss，或留空',
     })
@@ -295,7 +288,7 @@ function editPhoto(photo) {
   ElMessageBox.prompt('请输入拍摄时间', '编辑拍摄时间', {
     confirmButtonText: '确定',
     cancelButtonText: '取消',
-    inputValue: formatDateTime(photo.taken_at),
+    inputValue: util.formatDateTime(photo.taken_at),
     inputPattern: /^(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2})?$/,
     inputErrorMessage: '格式：YYYY-MM-DD HH:mm:ss，或留空',
   }).then(async ({ value }) => {
