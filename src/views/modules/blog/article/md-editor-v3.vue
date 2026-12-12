@@ -1,6 +1,15 @@
 <template>
     <hc-container v-loading="isLoadingRef">
         <el-form ref="formRef" :model="dataForm" :rules="rules" label-width="120px">
+            <el-alert
+              v-if="dataForm.review_comment"
+              class="hc-mb"
+              type="warning"
+              show-icon
+              :closable="false"
+              title="审核意见"
+              :description="dataForm.review_comment"
+            />
             <el-form-item label="文章标题" prop="title">
                 <el-input v-model="dataForm.title" placeholder="请输入文章标题" />
             </el-form-item>
@@ -14,7 +23,7 @@
             </el-form-item>
             <el-form-item label="文章分类" prop="category_id">
                 <el-tree-select v-model="dataForm.category_id" :data="categoryListRef" :props="treeSelectProps"
-                    placeholder="请选择最底层分类" style="width: 100%" check-strictly />
+                    :render-after-expand="false" placeholder="请选择最底层分类" style="width: 100%" check-strictly />
             </el-form-item>
             <el-form-item label="封面图">
                 <el-upload class="avatar-uploader" ref="uploadObj" accept=".jpg,.jpeg,.png" action="none" :limit="1"
@@ -40,8 +49,15 @@
                     inactive-text="关闭" />
             </el-form-item>
             <el-form-item label="内容" prop="content">
-                <MdEditor v-model="dataForm.content" :toolbars="toolbars" :on-upload-img="onUploadImg" language="zh-CN"
-                    preview-theme="github" placeholder="请输入文章内容..." style="height: 800px;" />
+                <MdEditor
+                    v-model="dataForm.content"
+                    :toolbars="toolbars"
+                    :on-upload-img="onUploadImg"
+                    language="zh-CN"
+                    preview-theme="github"
+                    placeholder="请输入文章内容..."
+                    style="height: 800px;"
+                />
             </el-form-item>
         </el-form>
         <template #footer>
@@ -62,13 +78,18 @@
 </template>
 
 <script setup>
-import { reactive, ref, computed } from "vue";
+import { reactive, ref, computed, defineAsyncComponent } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { Close, Plus } from '@element-plus/icons-vue';
-import { MdEditor } from 'md-editor-v3';
-import 'md-editor-v3/lib/style.css';
 import { articleSer, categorySer, uploadSer } from "@/API/blog/index.js";
-import { userState } from "@/store/modules/user.js";
+import { hasPermission } from "@/store/modules/permission.js";
+
+// 编辑器体积较大，异步加载，先渲染页面框架/表单，再加载编辑器
+const MdEditor = defineAsyncComponent(async () => {
+    await import('md-editor-v3/lib/style.css');
+    const mod = await import('md-editor-v3');
+    return mod.MdEditor;
+});
 
 const props = defineProps({ id: String })
 
@@ -244,8 +265,6 @@ const removeCoverImage = () => {
     if (uploadObj.value) uploadObj.value.clearFiles()
 }
 
-// 权限检查
-const hasPermission = (permission) => userState.info?.permissions?.includes(permission)
 
 // 执行提交
 const performSubmit = async (targetStatus) => {
@@ -352,7 +371,7 @@ const getStatusTips = () => STATUS_CONFIG[dataForm.status]?.tip || ''
 const resetForm = () => {
     Object.assign(dataForm, {
         id: null, title: '', description: '', content: '', seo_keyword: '', img_url: '',
-        category_id: null, status: ARTICLE_STATUS.DRAFT, sort_order: 1, comment_switch: 1
+        category_id: null, status: ARTICLE_STATUS.DRAFT, sort_order: 1, comment_switch: 1, review_comment: ''
     });
     fileObj = null;
     formRef.value?.resetFields();

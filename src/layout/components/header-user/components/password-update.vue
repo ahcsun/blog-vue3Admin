@@ -1,125 +1,101 @@
 <template>
   <el-dialog
-    width="400px"
-    :visible.sync="visible"
-    :title="$t('updatePassword.title')"
+    :model-value="visible"
+    title="修改密码"
+    width="420px"
     :close-on-click-modal="false"
     :close-on-press-escape="false"
-    :append-to-body="true"
+    append-to-body
+    @update:model-value="emit('update:visible', $event)"
   >
-    <el-form
-      :model="dataForm"
-      :rules="dataRule"
-      ref="dataForm"
-      @keyup.enter.native="dataFormSubmitHandle()"
-      label-width="100px"
-    >
-      <el-form-item :label="$t('updatePassword.username')">
-        <span>{{ $store.state.hcadmin.user.info.name }}</span>
+    <el-form ref="formRef" :model="form" :rules="rules" label-width="90px">
+      <el-form-item label="账号">
+        <span>{{ userState.info?.username || "-" }}</span>
       </el-form-item>
-      <el-form-item prop="password" :label="$t('updatePassword.password')">
-        <el-input
-          v-model="dataForm.password"
-          type="password"
-          :placeholder="$t('updatePassword.password')"
-        />
+      <el-form-item label="原密码" prop="oldPassword">
+        <el-input v-model="form.oldPassword" type="password" autocomplete="current-password" />
       </el-form-item>
-      <el-form-item
-        prop="newPassword"
-        :label="$t('updatePassword.newPassword')"
-      >
-        <el-input
-          v-model="dataForm.newPassword"
-          type="password"
-          :placeholder="$t('updatePassword.newPassword')"
-        />
+      <el-form-item label="新密码" prop="newPassword">
+        <el-input v-model="form.newPassword" type="password" autocomplete="new-password" />
       </el-form-item>
-      <el-form-item
-        prop="comfirmPassword"
-        :label="$t('updatePassword.comfirmPassword')"
-      >
-        <el-input
-          v-model="dataForm.comfirmPassword"
-          type="password"
-          :placeholder="$t('updatePassword.comfirmPassword')"
-        />
+      <el-form-item label="确认密码" prop="confirmPassword">
+        <el-input v-model="form.confirmPassword" type="password" autocomplete="new-password" />
       </el-form-item>
     </el-form>
-    <template slot="footer">
-      <el-button @click="visible = false">{{ $t("cancel") }}</el-button>
-      <!-- <el-button type="primary" @click="dataFormSubmitHandle()">{{ $t('confirm') }}</el-button> -->
+    <template #footer>
+      <el-button @click="emit('update:visible', false)">取消</el-button>
+      <el-button type="primary" :loading="submitting" @click="submit">确认修改</el-button>
     </template>
   </el-dialog>
 </template>
 
-<script>
-import { mapActions } from "vuex";
-import { debounce } from "lodash";
-export default {
-  data() {
-    return {
-      visible: false,
-      dataForm: {
-        password: "",
-        newPassword: "",
-        comfirmPassword: "",
-      },
-    };
-  },
-  computed: {
-    dataRule() {
-      var validateComfirmPassword = (rule, value, callback) => {
-        if (this.dataForm.newPassword !== value) {
-          return callback(
-            new Error(this.$t("updatePassword.validate.comfirmPassword"))
-          );
-        }
-        callback();
-      };
-      return {
-        password: [
-          {
-            required: true,
-            message: this.$t("validate.required"),
-            trigger: "blur",
-          },
-        ],
-        newPassword: [
-          {
-            required: true,
-            message: this.$t("validate.required"),
-            trigger: "blur",
-          },
-        ],
-        comfirmPassword: [
-          {
-            required: true,
-            message: this.$t("validate.required"),
-            trigger: "blur",
-          },
-          { validator: validateComfirmPassword, trigger: "blur" },
-        ],
-      };
+<script setup>
+import { reactive, ref, watch } from "vue";
+import { ElMessage } from "element-plus";
+import { sysAccountService } from "@/API/system.js";
+import { userState, userStore } from "@/store/modules/user.js";
+
+const props = defineProps({
+  visible: { type: Boolean, default: false },
+});
+const emit = defineEmits(["update:visible"]);
+
+const formRef = ref(null);
+const submitting = ref(false);
+const form = reactive({
+  oldPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+});
+
+const rules = {
+  oldPassword: [{ required: true, message: "请输入原密码", trigger: "blur" }],
+  newPassword: [
+    { required: true, message: "请输入新密码", trigger: "blur" },
+    {
+      pattern: /^(?=.*[A-Za-z])(?=.*\d)(?=.*[$@$!%*#?&])[A-Za-z\d$@$!%*#?&]{8,16}$/,
+      message: "8-16 位，含字母、数字和特殊字符",
+      trigger: "blur",
     },
+  ],
+  confirmPassword: [
+    { required: true, message: "请再次输入新密码", trigger: "blur" },
+    {
+      validator: (rule, value, callback) => {
+        if (value !== form.newPassword) callback(new Error("两次输入的密码不一致"));
+        else callback();
+      },
+      trigger: "blur",
+    },
+  ],
+};
+
+watch(
+  () => props.visible,
+  (visible) => {
+    if (!visible) return;
+    form.oldPassword = "";
+    form.newPassword = "";
+    form.confirmPassword = "";
+    formRef.value?.clearValidate();
   },
-  methods: {
-    ...mapActions("D2admin/account", ["logout"]),
-    init() {
-      this.visible = true;
-      this.$nextTick(() => {
-        this.$refs["dataForm"].resetFields();
+);
+
+const submit = () => {
+  formRef.value?.validate(async (valid) => {
+    if (!valid) return;
+    submitting.value = true;
+    try {
+      await sysAccountService.updatePassword({
+        oldPassword: form.oldPassword,
+        newPassword: form.newPassword,
       });
-    },
-    // 表单提交
-    dataFormSubmitHandle: debounce(
-      function () {
-        this.$refs["dataForm"].validate((valid) => {
-          if (!valid) return false;
-        });
-      },
-      1000,
-      { leading: true, trailing: false }
-    ),
-  },
+      ElMessage.success("密码修改成功，请重新登录");
+      emit("update:visible", false);
+      await userStore.logout();
+    } finally {
+      submitting.value = false;
+    }
+  });
 };
 </script>

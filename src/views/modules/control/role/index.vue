@@ -3,7 +3,7 @@
     <!-- 角色权限分配 头部 -->
     <div class="management-header hc-mb hc-pb-10 flex-def main-justify cross-center">
       <span class="header-title">角色权限分配</span>
-      <el-button type="primary" @click="showRoleDialog('add')">添加角色</el-button>
+      <el-button v-if="hasPermission('access:role-manage')" type="primary" @click="showRoleDialog('add')">添加角色</el-button>
     </div>
     <!-- 角色权限分配 主体 -->
     <div class="flex-def">
@@ -54,7 +54,7 @@
         </div>
         <!-- 权限内容 -->
         <div class="permission-content hc-p-20">
-          <ul v-if="selectedRole && !selectedRole.isCategory" class="permission-sections">
+          <ul v-if="selectedRole && !selectedRole.isCategory && selectedRole.code !== SUPER_ADMIN_CODE" class="permission-sections">
             <!-- 用户管理权限 -->
             <PermissionSection title="用户管理权限" :permissions="permissions.user"
               :selected-permissions="selectedPermissions" icon="User"
@@ -89,6 +89,7 @@
                 </template>
               </el-input>
               <el-tree
+                :key="`project-tree-${selectedRole.id || 'none'}`"
                 ref="projectTreeRef"
                 :data="filteredProjectTree"
                 :default-expanded-keys="defaultExpandedKeys"
@@ -113,6 +114,13 @@
               :selected-permissions="selectedPermissions" icon="Setting"
               @update:selected-permissions="selectedPermissions = $event" />
           </ul>
+          <!-- 超级管理员只读 -->
+          <div v-else-if="selectedRole && selectedRole.code === SUPER_ADMIN_CODE" class="empty-state flex-def dir-top cross-center main-center">
+            <div class="empty-text">
+              <h3 class="hc-mb-5">超级管理员</h3>
+              <p>系统内置角色，权限不可修改</p>
+            </div>
+          </div>
           <!-- 未选择角色提示 -->
           <div v-else class="empty-state flex-def dir-top cross-center main-center">
             <div class="empty-icon hc-mb-10">
@@ -126,11 +134,11 @@
             </div>
           </div>
         </div>
-        <div class="panel-footer hc-p-15 flex-def main-justify" v-if="selectedRole && !selectedRole.isCategory">
+        <div class="panel-footer hc-p-15 flex-def main-justify" v-if="selectedRole && !selectedRole.isCategory && selectedRole.code !== SUPER_ADMIN_CODE">
           <div></div>
           <div class="flex-def cross-center">
             <el-button @click="resetPermissions" class="hc-mr-10">重置</el-button>
-            <el-button type="primary" @click="savePermissions">保存权限</el-button>
+            <el-button v-if="hasPermission('access:assign')" type="primary" @click="savePermissions">保存权限</el-button>
           </div>
         </div>
       </section>
@@ -141,16 +149,18 @@
 </template>
 
 <script setup>
+import { SUPER_ADMIN_CODE } from "@/constants/role.js";
 import { debounce } from "lodash";
 import { ref, reactive, computed, onMounted, nextTick } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Plus, FolderOpened, Key, Expand, Fold, UserFilled, Document, Search } from '@element-plus/icons-vue'
+import { FolderOpened, Key, Expand, Fold, UserFilled, Document, Search } from '@element-plus/icons-vue'
 
 // 组件导入
 import RoleTree from './components/RoleTree.vue';
 import PermissionSection from './components/PermissionSection.vue';
 import RoleDialog from './popup/RoleDialog.vue';
 import { sysRoleService, sysPermissionService } from '@/API/system.js';
+import { hasPermission } from '@/store/modules/permission.js';
 
 // 角色数据 - 从后端加载
 const roles = ref([]);
@@ -165,10 +175,13 @@ const permissions = ref({
 
 // 响应式数据
 const projectTreeRef = ref(null); //项目管理权限实例
+//let roleRequestSeq = 0; // 防止快速切换角色时旧请求回填到新角色
 const defaultExpandedKeys = ref([]); //默认展开的项目管理权限节点
 const selectedPermissions = ref([]); //选中的权限 用户、访问控制、系统
 const selectedRole = ref({}); //选中的角色
 const projectTreeFilterText = ref(''); // 搜索文本
+
+const getProjectTreeCheckedKeys = () => projectTreeRef.value?.getCheckedKeys?.() || [];
 
 // 角色对话框相关
 const roleDialogVisible = ref(false);
@@ -366,10 +379,7 @@ const allProjectPermissionIds = computed(() => {
 
 // 项目权限全选状态计算
 const allProjectSelected = computed(() => {
-  if (!projectTreeRef.value) return false;
-
-  const checkedKeys = projectTreeRef.value.getCheckedKeys();
-
+  const checkedKeys = getProjectTreeCheckedKeys();
   return allProjectPermissionIds.value.length > 0 && allProjectPermissionIds.value.every(id => checkedKeys.includes(id));
 });
 
@@ -404,20 +414,29 @@ const handleRoleItemClick = async (role) => {
     return;
   }
 
+  // const requestSeq = ++roleRequestSeq;
   selectedRole.value = role;
+  // selectedPermissions.value = [];
 
   try {
     const res = await sysRoleService.getPermissions(role.id);
+    // 快速切换角色时，丢弃旧请求结果，避免写回新的树实例
+    // if (requestSeq !== roleRequestSeq || selectedRole.value.id !== role.id) return;
+
     const codes = res.data || [];
     const projectSet = new Set(collectProjectCodes(permissions.value.project));
     // 用户/访问/系统权限
     selectedPermissions.value = codes.filter(c => !projectSet.has(c));
     // 项目权限回填 el-tree
     await nextTick();
-    if (projectTreeRef.value) {
-      projectTreeRef.value.setCheckedKeys(codes.filter(c => projectSet.has(c)));
+    // if (requestSeq !== roleRequestSeq) return;
+    try {
+      projectTreeRef.value?.setCheckedKeys?.(codes.filter(c => projectSet.has(c)));
+    } catch (error) {
+      // el-tree 在角色切换瞬间可能已卸载，忽略这次回填，下一次选择会重新加载
     }
   } catch (e) {
+    // if (requestSeq !== roleRequestSeq) return;
     console.error('获取角色权限失败:', e);
     selectedPermissions.value = [];
     await nextTick();
@@ -446,13 +465,23 @@ const savePermissions = async () => {
     return;
   }
 
-  if (!projectTreeRef.value) return;
+  if (!projectTreeRef.value?.getCheckedKeys) return;
 
   //将项目权限code与其他权限code合并
   const allCodes = [...selectedPermissions.value, ...getAllSelectedProjectPermissionIds()];
 
   try {
     await sysRoleService.savePermissions(selectedRole.value.id, allCodes);
+    // 以服务端返回的最终权限为准回填，避免“保存成功但界面/实际不一致”
+    // const codes = res.data || [];
+    // const projectSet = new Set(collectProjectCodes(permissions.value.project));
+    // selectedPermissions.value = codes.filter(c => !projectSet.has(c));
+    // await nextTick();
+    // try {
+    //   projectTreeRef.value?.setCheckedKeys?.(codes.filter(c => projectSet.has(c)));
+    // } catch (error) {
+    //   // 忽略组件切换瞬间的引用失效
+    // }
     ElMessage.success('权限保存成功');
   } catch (e) {
     console.error('保存权限失败:', e);
@@ -460,7 +489,7 @@ const savePermissions = async () => {
 };
 
 const toggleAllProjectPermissions = () => {
-  if (!projectTreeRef.value) return;
+  if (!projectTreeRef.value?.setCheckedKeys) return;
 
   if (allProjectSelected.value) {
     projectTreeRef.value.setCheckedKeys([]);
@@ -475,8 +504,9 @@ const isPermissionGranted = (permissionId) => {
 
 // 获取所有 选中 权限ID（叶子节点，都是 code）
 const getAllSelectedProjectPermissionIds = () => {
+  // el-tree 可能还没挂载（切换角色/分类节点），必须安全返回空数组
   // 获取当前选中的项目权限ID
-  const checkedKeys = projectTreeRef.value.getCheckedKeys();
+  const checkedKeys = getProjectTreeCheckedKeys();
   // 过滤所有项目权限非叶子节点选中ID
   return checkedKeys.filter(key => allProjectPermissionIds.value.includes(key));
 };
@@ -490,7 +520,7 @@ const filterProjectTree = debounce(() => {
 });
 
 const expandProjectTree = () => {
-  if (!projectTreeRef.value) return;
+  if (!projectTreeRef.value?.store) return;
 
   // 获取所有节点key
   const allKeys = [];
@@ -508,7 +538,7 @@ const expandProjectTree = () => {
 };
 
 const collapseProjectTree = () => {
-   if (!projectTreeRef.value) return;
+   if (!projectTreeRef.value?.store) return;
 
   const treeStore = projectTreeRef.value.store;
   for (const node of Object.values(treeStore.nodesMap)) {
@@ -601,8 +631,8 @@ const deleteRole = (role) => {
     } catch (e) {
       console.error('删除角色失败:', e);
     }
-  }).catch(() => {
-    // 用户取消删除
+  }).catch((error) => {
+    if (error !== "cancel") console.error("删除角色失败:", error);
   });
 };
 

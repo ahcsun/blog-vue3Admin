@@ -16,7 +16,7 @@
         <el-button @click="searchDataHandle">搜索</el-button>
       </div>
       <div>
-        <el-button type="primary" @click="tableUtilRef.addOrUpdateHandle()">新增</el-button>
+        <el-tag type="info">权限目录只读，权限代码由后端代码维护</el-tag>
       </div>
     </el-row>
     <el-table
@@ -32,21 +32,20 @@
       <el-table-column prop="name" label="名称" align="left" />
       <el-table-column prop="code" label="权限代码" align="center" />
       <el-table-column prop="module" label="模块" align="center" width="100" />
-      <el-table-column class-name="status-col" label="类型" align="center" width="100">
+      <el-table-column class-name="status-col" label="类型" align="center" width="120">
         <template #default="{ row }">
           <el-tag :type="row.isCategory ? 'warning' : 'success'">
             {{ row.isCategory ? '分类' : '权限' }}
           </el-tag>
+          <el-tag v-if="row.isSystem" class="hc-ml-5" type="info">内置</el-tag>
         </template>
       </el-table-column>
-      <el-table-column fixed="right" label="操作" width="200" align="center">
-        <template #default="{ row }">
-          <el-button type="primary" @click="tableUtilRef.addOrUpdateHandle(row)">编辑</el-button>
-          <icon-button @confirm="tableUtilRef.deleteHandle(row.id)" />
+      <el-table-column fixed="right" label="操作" width="120" align="center">
+        <template #default>
+          <span class="text-desc">只读</span>
         </template>
       </el-table-column>
     </el-table>
-    <add-update v-if="addOrUpdateVisible" ref="addOrUpdateRef" @closeDrawer="getData" />
   </hc-container>
 </template>
 
@@ -54,8 +53,6 @@
 import { ref, reactive } from "vue";
 import TableUtilRef from "@/libs/table.js";
 import { sysPermissionService } from "@/API/system.js";
-import addUpdate from "./popup/addOrUpdate.vue";
-import iconButton from "../../components/iconButton.vue";
 
 let dataForm = reactive({
   name: "",
@@ -69,13 +66,20 @@ const getData = async () => {
     const res = await sysPermissionService.getTree();
     let tree = res.data || [];
     if (dataForm.name || dataForm.module) {
-      const filterTree = (nodes) => {
+      // 选中“博客”时，应展示博客下的分类/内容全部子权限，而不是只匹配 module=blog 的根节点
+      const filterTree = (nodes, moduleInherited = false) => {
         const result = [];
         for (const n of nodes) {
-          const nameMatch = !dataForm.name || n.name.includes(dataForm.name);
-          const moduleMatch = !dataForm.module || n.module === dataForm.module;
-          const children = n.children?.length ? filterTree(n.children) : [];
-          if ((nameMatch && moduleMatch) || children.length) {
+          const moduleMatched =
+            !dataForm.module || moduleInherited || n.module === dataForm.module;
+          const nameMatched = !dataForm.name || n.name.includes(dataForm.name);
+          const childModuleInherited =
+            moduleInherited ||
+            (!!dataForm.module && !moduleInherited && n.module === dataForm.module);
+          const children = n.children?.length
+            ? filterTree(n.children, childModuleInherited)
+            : [];
+          if ((moduleMatched && nameMatched) || children.length) {
             result.push({ ...n, children });
           }
         }
@@ -107,7 +111,7 @@ const tableUtilRef = new TableUtilRef({
     delFormat: "/permission",
   }
 }),
-  { loading, headercellStyle, addOrUpdateRef, addOrUpdateVisible } = tableUtilRef;
+  { loading, headercellStyle } = tableUtilRef;
 
 getData();
 </script>

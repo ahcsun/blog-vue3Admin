@@ -80,17 +80,14 @@
 
     <!-- 查看组内照片弹窗 -->
     <el-dialog v-model="viewDialogVisible" :title="`照片组 - ${viewGroupData.title || '未命名'}`" width="1000px">
-      <div style="max-height: 600px; overflow-y: auto;">
-        <div style="display: flex; flex-wrap: wrap; gap: 16px;">
-          <div v-for="photo in viewGroupData.photos" :key="photo.id"
-            style="width: 150px; border: 1px solid #ebeef5; border-radius: 4px; padding: 8px;">
-            <img :src="photo.url" alt="照片"
-              style="width: 134px; height: 134px; object-fit: cover; border-radius: 4px; cursor: pointer;"
-              @click="previewSingle(photo)" />
-            <div style="font-size: 12px; color: #909399; margin-top: 4px; text-align: center;">
+      <div class="photo-view">
+        <div class="photo-view__grid">
+          <div v-for="photo in viewGroupData.photos" :key="photo.id" class="photo-card">
+            <img class="photo-card__img" :src="photo.url" alt="照片" @click="previewSingle(photo)" />
+            <div class="photo-card__time">
               拍摄时间：{{ util.formatDateTime(photo.taken_at) || '未设置' }}
             </div>
-            <div style="margin-top: 6px; display: flex; gap: 4px; justify-content: center;">
+            <div class="photo-card__actions">
               <el-button size="small" type="primary" @click="editPhoto(photo)">改拍摄时间</el-button>
               <el-button size="small" type="danger" @click="deletePhoto(photo)">删除</el-button>
             </div>
@@ -101,8 +98,8 @@
 
     <!-- 单张照片预览 -->
     <el-dialog v-model="previewVisible" title="照片预览" width="70%">
-      <div style="overflow-x: auto;">
-        <img style="max-width: 100%;" :src="previewUrl" alt="预览" />
+      <div class="photo-preview">
+        <img class="photo-preview__img" :src="previewUrl" alt="预览" />
       </div>
     </el-dialog>
   </hc-container>
@@ -325,3 +322,53 @@ onBeforeUnmount(() => {
 
 onMounted(getData)
 </script>
+
+<style lang="scss" scoped>
+.photo-view {
+  max-height: 600px;
+  overflow-y: auto;
+
+  &__grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+}
+
+.photo-card {
+  width: 150px;
+  padding: 8px;
+  border: 1px solid #ebeef5;
+  border-radius: 4px;
+
+  &__img {
+    width: 134px;
+    height: 134px;
+    object-fit: cover;
+    border-radius: 4px;
+    cursor: pointer;
+  }
+
+  &__time {
+    margin-top: 4px;
+    font-size: 12px;
+    color: #909399;
+    text-align: center;
+  }
+
+  &__actions {
+    display: flex;
+    justify-content: center;
+    gap: 4px;
+    margin-top: 6px;
+  }
+}
+
+.photo-preview {
+  overflow-x: auto;
+
+  &__img {
+    max-width: 100%;
+  }
+}
+</style>

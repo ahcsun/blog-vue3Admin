@@ -15,7 +15,7 @@
         <el-button @click="searchDataHandle">搜索</el-button>
       </div>
       <div>
-        <el-button type="primary" @click="tableUtilRef.addOrUpdateHandle()">新增</el-button>
+        <el-button v-if="hasPermission('user:create')" type="primary" @click="tableUtilRef.addOrUpdateHandle()">新增</el-button>
       </div>
     </el-row>
     <!-- 表格查询 -->
@@ -35,8 +35,8 @@
       </el-table-column>
       <el-table-column fixed="right" label="操作" width="250" align="center">
         <template #default="{ row }">
-          <el-button type="primary" @click="tableUtilRef.addOrUpdateHandle(row)">配置</el-button>
-          <icon-button @confirm="tableUtilRef.deleteHandle(row.id)" />
+          <el-button v-if="hasPermission('user:update') && !isSuperAdminRow(row)" type="primary" @click="tableUtilRef.addOrUpdateHandle(row)">配置</el-button>
+          <icon-button v-if="hasPermission('user:delete') && !isSuperAdminRow(row)" @confirm="tableUtilRef.deleteHandle(row.id)" />
         </template>
       </el-table-column>
     </el-table>
@@ -46,11 +46,14 @@
 </template>
 
 <script setup>
+import { SUPER_ADMIN_CODE } from "@/constants/role.js";
 import { ref, reactive } from "vue";
 import TableUtilRef from "@/libs/table.js";
 import { sysUserService } from "@/API/system.js";
 import addUpdate from "./popup/addOrUpdate.vue";
 import iconButton from "../../components/iconButton.vue";
+import { hasPermission } from "@/store/modules/permission.js";
+
 
 
 let dataForm = reactive({
@@ -61,6 +64,9 @@ let dataForm = reactive({
   tableDataRef = ref([]);
 
 // 获取表格数据
+const isSuperAdminRow = (row) =>
+  (row.roles || []).some((role) => role && role.code === SUPER_ADMIN_CODE);
+
 const getData = () => {
   loading.value = true;
   sysUserService.getList({ page: 1, page_size: 10, ...dataForm }).then((res) => {

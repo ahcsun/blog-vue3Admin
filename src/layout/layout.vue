@@ -19,10 +19,9 @@
         <!-- 右侧 -->
         <div class="hc-header-right">
           <hc-header-search @click="handleSearchClick" />
-          <hc-header-monitor />
-          <hc-header-backup />
-          <hc-header-log />
-          <hc-header-setting />
+          <hc-header-monitor v-if="hasPermission('system:monitor')" />
+          <hc-header-log v-if="hasPermission('system:logs')" />
+          <hc-header-setting v-if="hasPermission('system:settings')" />
           <hc-header-theme />
           <hc-header-user />
         </div>
@@ -76,20 +75,18 @@ import hcHeaderTheme from "./components/header-theme/index.vue";
 import hcHeaderUser from "./components/header-user/index.vue";
 import hcHeaderSearch from './components/header-search/index.vue'
 import hcHeaderMonitor from './components/header-monitor/index.vue';
-import hcHeaderBackup from './components/header-backup/index.vue';
 import hcHeaderLog from './components/header-log/index.vue';
 import hcHeaderSetting from './components/header-setting/index.vue';
 import hcTabs from "./components/tabs/index.vue";
 import hcPanelSearch from './components/panel-search/index.vue';
 // store
 import { menuState, menuStore } from "@/store/modules/menu.js";
+import { hasPermission } from "@/store/modules/permission.js";
 import { pageState } from "@/store/modules/page.js";
 import { themeStore } from "@/store/modules/theme.js";
 import { grayState } from "@/store/modules/gray.js";
 import { tranState } from "@/store/modules/transtion.js";
-import { userStore } from "@/store/modules/user.js";
 //service
-import { sysAccountService } from "@/API/system.js";
 // mixins
 import { useSearch } from './mixins/search.js'
 
@@ -113,13 +110,7 @@ const keepAlive = computed(() => pageState.keepAlive),
     };
 });
 
-//获取用户信息
-const getUserInfo = async () => {
-  const resp = await sysAccountService.getInfo();
-  userStore.set(resp.data);
-};
 
-getUserInfo();
 </script>
 
 <style lang="scss">

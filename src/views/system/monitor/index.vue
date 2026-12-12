@@ -1,86 +1,133 @@
 <template>
-   <hc-container>
-      <h2 class="page-title">
-         <i class="fas fa-desktop"></i>
-         系统监控
-      </h2>
+  <hc-container v-loading="loading">
+    <div class="flex-def flex-zBetween hc-mb">
+      <h2 class="page-title">系统监控</h2>
+      <el-button @click="load">刷新</el-button>
+    </div>
 
-      <div class="card">
-         <h3 style="margin-bottom: 15px;">性能监控</h3>
-         <div class="chart-container">
-            <div class="chart-placeholder">
-               <i class="fas fa-chart-line" style="font-size: 48px; display: block; margin-bottom: 10px;"></i>
-               性能监控图表区域
-            </div>
-         </div>
-      </div>
+    <el-row :gutter="16">
+      <el-col :span="6">
+        <el-card shadow="hover">
+          <div class="stat-label">数据库</div>
+          <div class="stat-value">
+            <el-tag :type="monitor.database?.status === 'ok' ? 'success' : 'danger'">
+              {{ monitor.database?.status || "-" }}
+            </el-tag>
+          </div>
+          <div class="stat-desc">连接耗时 {{ monitor.database?.latency_ms ?? "-" }} ms</div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover">
+          <div class="stat-label">运行时长</div>
+          <div class="stat-value">{{ uptimeText }}</div>
+          <div class="stat-desc">Node {{ monitor.server?.node_version || "-" }}</div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover">
+          <div class="stat-label">进程内存</div>
+          <div class="stat-value">{{ monitor.server?.memory?.heap_used_mb ?? "-" }} MB</div>
+          <div class="stat-desc">RSS {{ monitor.server?.memory?.rss_mb ?? "-" }} MB</div>
+        </el-card>
+      </el-col>
+      <el-col :span="6">
+        <el-card shadow="hover">
+          <div class="stat-label">系统负载</div>
+          <div class="stat-value">{{ loadText }}</div>
+          <div class="stat-desc">CPU {{ monitor.server?.os?.cpu_count ?? "-" }} 核</div>
+        </el-card>
+      </el-col>
+    </el-row>
 
-      <div class="card">
-         <h3 style="margin-bottom: 15px;">服务状态</h3>
-         <el-table :data="serviceStatus" style="width: 100%">
-            <el-table-column prop="name" label="服务名称"></el-table-column>
-            <el-table-column prop="status" label="状态">
-               <template #default="scope">
-                  <el-tag v-if="scope.row.status === 'running'" type="success">运行中</el-tag>
-                  <el-tag v-else-if="scope.row.status === 'warning'" type="warning">警告</el-tag>
-                  <el-tag v-else type="danger">停止</el-tag>
-               </template>
-            </el-table-column>
-            <el-table-column prop="cpu" label="CPU使用率"></el-table-column>
-            <el-table-column prop="memory" label="内存使用率"></el-table-column>
-            <el-table-column label="操作">
-               <template #default="scope">
-                  <el-button size="small" @click="restartService(scope.row)">重启</el-button>
-                  <el-button size="small" type="danger" @click="stopService(scope.row)">停止</el-button>
-               </template>
-            </el-table-column>
-         </el-table>
-      </div>
-   </hc-container>
+    <el-row :gutter="16" class="hc-mt">
+      <el-col :span="12">
+        <el-card shadow="never">
+          <template #header>主机</template>
+          <el-descriptions :column="1" border>
+            <el-descriptions-item label="主机名">{{ monitor.server?.os?.hostname || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="平台">{{ monitor.server?.platform || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="PID">{{ monitor.server?.pid || "-" }}</el-descriptions-item>
+            <el-descriptions-item label="系统内存">
+              {{ monitor.server?.os?.free_mem_mb ?? "-" }} / {{ monitor.server?.os?.total_mem_mb ?? "-" }} MB
+            </el-descriptions-item>
+          </el-descriptions>
+        </el-card>
+      </el-col>
+      <el-col :span="12">
+        <el-card shadow="never">
+          <template #header>数据量</template>
+          <el-descriptions :column="1" border>
+            <el-descriptions-item label="文章">{{ monitor.counts?.articles ?? "-" }}</el-descriptions-item>
+            <el-descriptions-item label="评论">{{ monitor.counts?.comments ?? "-" }}</el-descriptions-item>
+            <el-descriptions-item label="用户">{{ monitor.counts?.users ?? "-" }}</el-descriptions-item>
+            <el-descriptions-item label="检查时间">{{ monitor.checked_at || "-" }}</el-descriptions-item>
+          </el-descriptions>
+        </el-card>
+      </el-col>
+    </el-row>
+  </hc-container>
 </template>
 
 <script setup>
-import { ref } from 'vue';
-// 系统管理数据
-const serviceStatus = ref([
-   { name: 'Web服务器', status: 'running', cpu: '15%', memory: '32%' },
-   { name: '数据库服务', status: 'running', cpu: '42%', memory: '68%' },
-   { name: '缓存服务', status: 'warning', cpu: '78%', memory: '45%' },
-   { name: '文件服务', status: 'running', cpu: '8%', memory: '12%' },
-   { name: '消息队列', status: 'running', cpu: '22%', memory: '28%' }
-]);
+import { computed, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { sysSystemService } from "@/API/system.js";
 
-const restartService = (service) => {
-   ElMessage.success(`正在重启服务: ${service.name}`);
-};
+const loading = ref(false);
+const monitor = reactive({});
+let timer = null;
 
-const stopService = (service) => {
-   ElMessageBox.confirm(`确定停止服务 "${service.name}" 吗？`, '提示', {
-      confirmButtonText: '确定',
-      cancelButtonText: '取消',
-      type: 'warning'
-   }).then(() => {
-      ElMessage.success(`服务 ${service.name} 已停止`);
-   });
-};
+const uptimeText = computed(() => {
+  const seconds = Number(monitor.server?.uptime_seconds || 0);
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  return `${h} 小时 ${m} 分`;
+});
 
-</script>
+const loadText = computed(() => {
+  const load = monitor.server?.os?.load_avg || [];
+  return load.length ? load.map((n) => Number(n).toFixed(2)).join(" / ") : "-";
+});
 
-<style>
-.page-title i {
-   margin-right: 10px;
-   color: #409eff;
-   font-size: 20px;
-   font-weight: 600;
-   margin-bottom: 20px;
-   color: #303133;
+async function load() {
+  loading.value = true;
+  try {
+    const res = await sysSystemService.getMonitor();
+    Object.assign(monitor, res.data || {});
+  } finally {
+    loading.value = false;
+  }
 }
 
-.card {
-   background-color: #fff;
-   border-radius: 4px;
-   border: 1px solid #e4e7ed;
-   padding: 20px;
-   margin-bottom: 20px;
+onMounted(() => {
+  load();
+  timer = setInterval(load, 15000);
+});
+
+onBeforeUnmount(() => clearInterval(timer));
+</script>
+
+<style scoped lang="scss">
+.page-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.stat-label {
+  font-size: 13px;
+  color: #909399;
+  margin-bottom: 8px;
+}
+
+.stat-value {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.stat-desc {
+  font-size: 12px;
+  color: #909399;
 }
 </style>

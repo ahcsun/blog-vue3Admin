@@ -1,6 +1,6 @@
 <template>
   <el-dialog :title="props.mode === 'add' ? '添加角色' : '编辑角色'" v-model="visible" width="514px" @close="$emit('close')">
-    <el-form :show-message="false" :model="roleForm" :rules="formRules" ref="roleFormRef" label-width="80px">
+    <el-form :model="roleForm" :rules="formRules" ref="roleFormRef" label-width="80px">
       <el-form-item label="角色名" prop="name">
         <el-input v-model="roleForm.name" placeholder="请输入角色名称"></el-input>
       </el-form-item>
@@ -24,7 +24,7 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 
 const props = defineProps({
   visible: {
@@ -62,6 +62,16 @@ const visible = computed({
 
 const roleFormRef = ref(null);
 
+// 每次打开/关闭都清掉上一次的校验提示，避免残留红框和文字
+watch(
+  () => props.visible,
+  async (visible) => {
+    if (!visible) return;
+    await nextTick();
+    roleFormRef.value?.clearValidate();
+  },
+  { immediate: true }
+);
 
 // 表单验证规则
 const formRules = {
@@ -80,7 +90,6 @@ const formRules = {
     }
   ],
   description: [
-    { required: true, message: '请输入角色描述', trigger: 'blur' },
     { min: 5, max: 200, message: '角色描述长度为 5 到 200 个字符', trigger: 'blur' }
   ],
   parentId: [

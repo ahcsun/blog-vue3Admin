@@ -33,32 +33,6 @@ function lengthError() {
 }
 
 /**
- * @description 添加一个日志
- * @param {String} param message {String} 信息
- * @param {String} param type {String} 类型
- * @param {Object} param meta {Object} 附带的信息
- */
-function push({ message, type = "info", meta }) {
-  commit("push", {
-    message,
-    type,
-    time: dayjs().format("YYYY-MM-DD HH:mm:ss"),
-    meta: {
-      // 当前用户信息
-      user: rootState.d2admin.user.info,
-      // 当前用户的 uuid
-      uuid: util.cookies.get("uuid"),
-      // 当前的 token
-      token: util.cookies.get("token"),
-      // 当前地址
-      url: get(window, "location.href", ""),
-      // 用户设置
-      ...meta,
-    },
-  });
-}
-
-/**
  * @description 添加日志
  * @param {Object} state vuex state
  * @param {Object} log data

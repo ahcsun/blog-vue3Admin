@@ -8,16 +8,16 @@ export const categorySer = {
 }
 
 export const articleSer = {
-  _getData(params) { return request({ url: '/article/getData', method: 'get', params }) },
-  _detail(params) { return request({ url: '/article/detail', method: 'get', params }) },
+  _getData(params) { return request({ url: '/article/admin/list', method: 'get', params }) },
+  _detail(params) { return request({ url: '/article/admin/detail', method: 'get', params }) },
   _create(data) { return request({ url: '/article/create', method: 'post', data }) },
   _update(data) { return request({ url: '/article/update', method: 'put', data }) },
   _del(data) { return request({ url: '/article/del', method: 'delete', data }) },
 }
 
 export const commentSer = {
-  _getData(params) { return request({ url: '/comment/getData', method: 'get', params }) },
-  _detail(params) { return request({ url: '/comment/detail', method: 'get', params }) },
+  _getData(params) { return request({ url: '/comment/admin/list', method: 'get', params }) },
+  _detail(params) { return request({ url: '/comment/admin/detail', method: 'get', params }) },
   _create(data) { return request({ url: '/comment/create', method: 'post', data }) },
   _update(data) { return request({ url: '/comment/update', method: 'put', data }) },
   _del(data) { return request({ url: '/comment/del', method: 'delete', data }) },

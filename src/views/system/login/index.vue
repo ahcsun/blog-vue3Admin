@@ -52,10 +52,10 @@
                 </template>
               </el-input>
             </el-form-item>
-            <el-form-item prop="code">
-              <el-input type="text" v-model="loginForm.code" :placeholder="$t('login.form.placeholderCaptcha')" >
+            <el-form-item prop="captchaCode">
+              <el-input v-model.trim="loginForm.captchaCode" maxlength="4" placeholder="请输入验证码">
                 <template #append>
-                  <img class="login-code" :src="captchaUrl" @click="refreshCaptcha" alt="验证码">
+                  <img class="login-code" :src="captcha.image" alt="验证码" @click="loadCaptcha" />
                 </template>
               </el-input>
             </el-form-item>
@@ -97,10 +97,10 @@
                 </template>
               </el-input>
             </el-form-item>
-            <el-form-item prop="code">
-              <el-input type="text" v-model="registerForm.code" placeholder="请输入验证码">
+            <el-form-item prop="captchaCode">
+              <el-input v-model.trim="registerForm.captchaCode" maxlength="4" placeholder="请输入验证码">
                 <template #append>
-                 <img class="login-code" :src="captchaUrl" @click="refreshCaptcha" alt="验证码">
+                  <img class="login-code" :src="captcha.image" alt="验证码" @click="loadCaptcha" />
                 </template>
               </el-input>
             </el-form-item>
@@ -141,8 +141,8 @@ import { ElMessage } from 'element-plus';
 const isLoadingRef = ref(false);
 const activeTab = ref('login');
 const forgotPasswordVisible = ref(false);
-const captchaUrl = ref('./image/login-code.png');
 const rememberMe = ref(false);
+const captcha = reactive({ id: "", image: "" });
 
 const router = useRouter();
 
@@ -150,7 +150,7 @@ const router = useRouter();
 const loginForm = reactive({
   username: "admin@test.com",
   password: "Abc123!@",
-  code: ""
+  captchaCode: "",
 });
 
 const registerForm = reactive({
@@ -158,7 +158,7 @@ const registerForm = reactive({
   email: "",
   password: "",
   confirmPassword: "",
-  code: ""
+  captchaCode: "",
 });
 
 const forgotForm = reactive({
@@ -182,15 +182,16 @@ const loginRules = {
   password: [
     { required: true, message: "请输入密码", trigger: "blur" }
   ],
-  code: [
-    { required: true, message: "请输入验证码", trigger: "blur" }
-  ]
+  captchaCode: [
+    { required: true, message: "请输入验证码", trigger: "blur" },
+    { min: 4, max: 4, message: "验证码为 4 位", trigger: "blur" }
+  ],
 };
 
 const registerRules = {
   username: [
     { required: true, message: "请输入用户名", trigger: "blur" },
-    { min: 3, max: 20, message: "用户名长度在 3 到 20 个字符", trigger: "blur" }
+    { min: 2, max: 16, message: "用户名长度在 2 到 16 个字符", trigger: "blur" }
   ],
   email: [
     { required: true, message: "请输入邮箱", trigger: "blur" },
@@ -198,7 +199,16 @@ const registerRules = {
   ],
   password: [
     { required: true, message: "请输入密码", trigger: "blur" },
-    { min: 6, message: "密码长度不能少于6位", trigger: "blur" }
+    {
+      validator: (rule, value, callback) => {
+        if (!/^(?=.*[A-Za-z])(?=.*\d)(?=.*[$@$!%*#?&])[A-Za-z\d$@$!%*#?&]{8,16}$/.test(value)) {
+          callback(new Error("8-16 位，含字母、数字和特殊字符"));
+        } else {
+          callback();
+        }
+      },
+      trigger: "blur"
+    }
   ],
   confirmPassword: [
     { required: true, message: "请确认密码", trigger: "blur" },
@@ -213,9 +223,10 @@ const registerRules = {
       trigger: 'blur'
     }
   ],
-  code: [
-    { required: true, message: "请输入验证码", trigger: "blur" }
-  ]
+  captchaCode: [
+    { required: true, message: "请输入验证码", trigger: "blur" },
+    { min: 4, max: 4, message: "验证码为 4 位", trigger: "blur" }
+  ],
 };
 
 const forgotRules = {
@@ -234,12 +245,13 @@ const handleLogin = debounce(async () => {
     if (!valid) return;
 
     isLoadingRef.value = true;
-    const { username, password, code } = loginForm;
+    const { username, password } = loginForm;
 
-    await userStore.login({
+    await sysAccountService.login({
       email: username.trim(),
       password,
-      code
+      captchaId: captcha.id,
+      captchaCode: loginForm.captchaCode,
     });
 
     // 记住我功能
@@ -251,7 +263,9 @@ const handleLogin = debounce(async () => {
     router.replace(router.currentRoute.value.query.redirect || "/");
 
   } catch (error) {
-    refreshCaptcha(); // 登录失败刷新验证码
+    // 验证码一次性使用，失败后必须刷新
+    loadCaptcha();
+    loginForm.captchaCode = "";
   } finally {
     isLoadingRef.value = false;
   }
@@ -266,11 +280,19 @@ const handleRegister = debounce(async () => {
 
     isLoadingRef.value = true;
 
-    // 调用注册API
-    await sysAccountService.register(registerForm);
+    // 调用注册API，带验证码
+    await sysAccountService.register({
+      username: registerForm.username,
+      email: registerForm.email,
+      password: registerForm.password,
+      confirmPassword: registerForm.confirmPassword,
+      captchaId: captcha.id,
+      captchaCode: registerForm.captchaCode,
+    });
 
     ElMessage.success('注册成功，请登录');
     activeTab.value = 'login';
+    loadCaptcha();
 
     // 清空注册表单
     Object.keys(registerForm).forEach(key => {
@@ -278,11 +300,25 @@ const handleRegister = debounce(async () => {
     });
 
   } catch (error) {
-    refreshCaptcha();
+    loadCaptcha();
+    registerForm.captchaCode = "";
   } finally {
     isLoadingRef.value = false;
   }
 }, 300);
+
+const loadCaptcha = async () => {
+  try {
+    const res = await sysAccountService.getCaptcha();
+    captcha.id = res.data?.id || "";
+    captcha.image = res.data?.image || "";
+    loginForm.captchaCode = "";
+    registerForm.captchaCode = "";
+  } catch (e) {
+    captcha.id = "";
+    captcha.image = "";
+  }
+};
 
 const handleForgotPassword = () => {
   forgotPasswordVisible.value = true;
@@ -295,10 +331,10 @@ const handleResetPassword = async () => {
     const valid = await forgotFormRef.value.validate();
     if (!valid) return;
 
-    // 调用重置密码API
-    await sysAccountService.forgotPassword(forgotForm.email);
-
-    ElMessage.success('重置密码邮件已发送，请查收');
+    // 后端当前返回验证码（开发环境）或打印到控制台
+    const res = await sysAccountService.forgotPassword(forgotForm.email);
+    const devCode = res?.data?.devCode;
+    ElMessage.success(devCode ? `开发环境验证码：${devCode}` : "验证码已生成，请查看后端控制台");
     forgotPasswordVisible.value = false;
     forgotForm.email = '';
 
@@ -307,17 +343,13 @@ const handleResetPassword = async () => {
   }
 };
 
-const refreshCaptcha = () => {
-  // 在实际项目中，这里应该调用获取验证码的API
-  captchaUrl.value = `./image/login-code.png?t=${Date.now()}`;
-};
-
 const refreshTime = () => {
   time.value = util.dateFormat('HH:mm:SS', new Date());
 };
 
 // 生命周期
 onMounted(() => {
+  loadCaptcha();
   timer = setInterval(refreshTime, 1000);
 
   // 检查是否有记住的用户名

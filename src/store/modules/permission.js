@@ -3,6 +3,8 @@ import { readonly, reactive, h, ref } from "vue";
 import { isURL } from "@/libs/validate";
 
 import util from "@/libs/util.js";
+import { sysMenuService } from "@/API/system.js";
+import { userState } from "./user";
 
 import HcContainer from "@/components/hc-container/index.vue";
 
@@ -15,6 +17,8 @@ import customRouter from "@/router/modules/index.js";
 
 // 创建默认的相应数据
 const state = reactive({
+  // 当前菜单角色
+  roles: [],
   // 动态添加路由
   addRoutes: [],
   //移除重复路由
@@ -450,3 +454,70 @@ function getIframeComponent(URL) {
     },
   };
 }
+
+// ============================================================
+// 路由权限配置与工具（统一维护在权限 store 底部）
+// ============================================================
+export const ROUTE_PERMISSIONS = {
+  "/blog/home": "content:read",
+  "/blog/article": "content:read",
+  "/blog/category": "category:read",
+  "/blog/comment": "content:read",
+  "/blog/album": "content:read",
+  "/blog/basic": "site:setting",
+  "/blog/about": "site:setting",
+  "/blog/footer": "site:setting",
+  "/control/user": "user:read",
+  "/control/role": "access:role-manage",
+  "/control/permission": "access:permission-config",
+  "/setting": "system:settings",
+  "/log": "system:logs",
+  "/monitor": "system:monitor",
+};
+
+export const requiredPermission = (path) => ROUTE_PERMISSIONS[path] || null;
+
+// 菜单角色数据只由权限 store 负责加载
+export async function loadMenuRoles() {
+  const res = await sysMenuService.getMainRouter();
+  const roles = res?.roles;
+
+  if (!Array.isArray(roles) || !roles.length) {
+    throw new Error("菜单权限必须是一个数组, 且长度不能为0");
+  }
+
+  state.roles = roles;
+  return roles;
+}
+
+// 全局权限判断：视图统一使用
+export const hasPermission = (permission) => !!permission && !!userState.info?.permissions?.includes(permission);
+
+// 清空菜单角色
+export const clearMenuRoles = () => {
+  state.roles = [];
+};
+
+// 菜单过滤：保持 main_router_menu.json 的节点结构，不给叶子节点凭空加 children
+export const filterMenuByPermission = (nodes, permissions = []) => {
+  const result = [];
+  for (const node of nodes || []) {
+    const permission = requiredPermission(node.path);
+    if (permission && !permissions.includes(permission)) continue;
+
+    const next = { ...node };
+    if (node.children?.length) {
+      const children = filterMenuByPermission(node.children, permissions);
+      // 分类节点没有可用子菜单时整体隐藏，避免渲染空的可展开节点
+      if (!children.length) continue;
+      next.children = children;
+    } else {
+      delete next.children;
+    }
+
+    if (next.path || next.children?.length) {
+      result.push(next);
+    }
+  }
+  return result;
+};

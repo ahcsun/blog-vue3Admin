@@ -1,9 +1,9 @@
 import { reactive, readonly } from "vue";
 import { ElMessageBox, ElMessage } from "element-plus";
 
-import util from "@/libs/util.js";
-import { removeRouter } from "./permission";
-import { sysMenuService, sysAccountService } from "@/API/system.js";
+import { clearAdminAuthCookies } from "@/libs/auth.js";
+import { removeRouter, clearMenuRoles } from "./permission";
+import { sysAccountService } from "@/API/system.js";
 import router from "@/router";
 
 import { themeStore } from "./theme.js";
@@ -12,8 +12,6 @@ import { menuStore } from "./menu.js";
 import { transtionStore } from "./transtion.js";
 
 const state = reactive({
-  //权限菜单数据
-  roles: [],
   //用户信息
   info: {},
 });
@@ -21,83 +19,28 @@ const state = reactive({
 export const userState = readonly(state);
 
 /**
- *
- * 获取菜单权限数据
- * @return {Object}
- */
-function getPermission() {
-  return new Promise((resolve, reject) => {
-    sysMenuService.getMainRouter().then((res) => {
-        const { roles } = res;
-        if (Array.isArray(roles) && !roles.length) {
-          reject("菜单权限必须是一个数组, 且长度不能为0");
-        }
-        state.roles = roles;
-        resolve(roles);
-      })
-      .catch((error) => {
-        reject(error);
-      });
-  });
-}
-
-/**
- * @description 登录
- * @param {Object} param context
- * @param {Object} param username {String} 用户账号
- * @param {Object} param password {String} 密码
- */
-function login({ email = "", password = "", code = "" } = {}) {
-  return new Promise((resolve, reject) => {
-    // 开始请求登录接口
-    sysAccountService.login({
-        email,
-        password,
-        code,
-      })
-      .then(async res => {
-        try {
-          // 设置token
-          util.db.set("token", res.data?.token);
-          // 结束
-          resolve(res);
-        } catch (error) {
-          console.log(error);
-        }
-      })
-      .catch((err) => {
-        console.log("err: ", err);
-        reject(err);
-      });
-  });
-}
-
-/**
  * @description 注销用户并返回登录页面
- * @param {Object} context
  * @param {Object} payload confirm {Boolean} 是否需要确认
+ * @param {Object} payload skipRequest {Boolean} 401 场景跳过注销请求，避免二次 401
  */
-function logout({ confirm = false } = {}) {
-  /**
-   * @description 注销
-   */
-  async function logout() {
-    try {
-      // await sysAccountService.logout();
-      // 删除cookie
-      util.db.remove("token");
-      // 清空 vuex 用户信息
-      set({});
-      //  清空动态添加的路由
-      removeRouter();
-      // 清空权限数据
-      clearRoles();
-      // 跳转路由
-      router.push({ name: "login" });
-    } catch (error) {
-      /* 忽略后端注销失败 */
-      console.log(error);
+function logout({ confirm = false, skipRequest = false } = {}) {
+  async function doLogout() {
+    if (!skipRequest) {
+      try {
+        await sysAccountService.logout();
+      } catch (error) {
+        // 后端注销失败也要清理本地登录态
+      }
     }
+    // 清空 vuex 用户信息
+    set({});
+    clearAdminAuthCookies();
+    // 清空动态添加的路由
+    removeRouter();
+    // 清空权限数据
+    clearMenuRoles();
+    // 跳转路由
+    router.push({ name: "login" });
   }
   // 判断是否需要确认
   if (confirm) {
@@ -107,14 +50,14 @@ function logout({ confirm = false } = {}) {
     })
       .then(() => {
         grayStore.set(false);
-        logout();
+        doLogout();
       })
       .catch(() => {
         grayStore.set(false);
         ElMessage({ message: "取消注销操作" });
       });
   } else {
-    logout();
+    doLogout();
   }
 }
 
@@ -126,14 +69,6 @@ function logout({ confirm = false } = {}) {
 function set(info) {
   // store 赋值
   state.info = info;
-}
-
-/**
- * @description 清空权限菜单数据
- */
-function clearRoles() {
-  // store 赋值
-  state.roles = [];
 }
 
 /**
@@ -150,8 +85,6 @@ const load = async () => {
 
 export const userStore = {
   load,
-  login,
-  getPermission,
   logout,
   set,
 };

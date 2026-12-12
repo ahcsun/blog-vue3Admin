@@ -53,7 +53,7 @@ import TableUtilRef from "@/libs/table.js";
 import { categorySer } from "@/API/blog/index.js";
 import addUpdate from "./popup/addOrUpdate.vue";
 import iconButton from "../../components/iconButton.vue";
-import { userState } from "@/store/modules/user.js";
+import { hasPermission } from "@/store/modules/permission.js";
 
 const expandRowKeysRef = ref([]);
 
@@ -81,7 +81,6 @@ const categoryTableData = computed(() => {
 })
 
 // 权限检查
-const hasPermission = (permission) => userState.info?.permissions?.includes(permission)
 
 const expandAll = () => {
     const allKeys = [];

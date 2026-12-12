@@ -7,7 +7,7 @@
                 <el-button @click="getData">搜索</el-button>
             </div>
             <div>
-                <el-button type="primary" @click="openDialog()">新建相册</el-button>
+                <el-button v-if="hasPermission('content:create')" type="primary" @click="openDialog()">新建相册</el-button>
             </div>
         </el-row>
 
@@ -31,9 +31,9 @@
             </el-table-column>
             <el-table-column label="操作" width="260" align="center" fixed="right">
                 <template #default="{ row }">
-                    <el-button size="small" type="primary" @click="handleManagePhotos(row)">管理照片</el-button>
-                    <el-button size="small" @click="openDialog(row)">编辑</el-button>
-                    <el-button size="small" type="danger" @click="handleDelete(row)">删除</el-button>
+                    <el-button v-if="hasPermission('content:update')" size="small" type="primary" @click="handleManagePhotos(row)">管理照片</el-button>
+                    <el-button v-if="hasPermission('content:update')" size="small" @click="openDialog(row)">编辑</el-button>
+                    <el-button v-if="hasPermission('content:delete')" size="small" type="danger" @click="handleDelete(row)">删除</el-button>
                 </template>
             </el-table-column>
         </el-table>
@@ -89,6 +89,8 @@ import hcPagination from "../../components/hcPagination.vue"
 import { albumSer, uploadSer } from '@/API/blog/index.js'
 // util
 import util from "@/libs/util.js";
+import { hasPermission } from "@/store/modules/permission.js";
+
 
 const router = useRouter()
 const loading = ref(false)

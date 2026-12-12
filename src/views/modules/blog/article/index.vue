@@ -62,7 +62,7 @@
             </el-table-column>
             <el-table-column fixed="right" width="292" label="操作">
                 <template #default="{ row }">
-                    <el-button size="small" @click="handleViewArticle(row)" type="primary" plain>查看</el-button>
+                    <el-button size="small" v-if="hasPermission('content:read')" @click="handleViewArticle(row)" type="primary" plain>查看</el-button>
                     <el-button size="small" v-if="canEditArticle(row)" type="primary" @click="addOrUpdateByRouter(row)">编辑</el-button>
                     <icon-button size="small" v-if="canDeleteArticle(row)" @confirm="tableUtilRef.deleteHandle(row.id)" />
                     <!-- 状态流转操作 -->
@@ -90,6 +90,31 @@
         </div>
         <!-- 审核弹窗 -->
         <ReviewDialog v-if="addOrUpdateVisible" ref="addOrUpdateRef" @closeDrawer="getData" />
+
+        <!-- 只读查看，不跳路由，避免布局/菜单状态丢失 -->
+        <el-dialog v-model="viewDialogVisible" title="查看文章" width="70%" destroy-on-close>
+            <div class="article-view">
+                <div class="article-view__title">{{ viewArticle.title || '-' }}</div>
+                <div class="article-view__meta">
+                    <el-tag :type="getStatusConfig(viewArticle.status).type">
+                        {{ getStatusConfig(viewArticle.status).text }}
+                    </el-tag>
+                    <span>分类：{{ viewArticle.category_info?.name || '-' }}</span>
+                    <span>作者：{{ viewArticle.user_info?.username || '-' }}</span>
+                    <span>发布时间：{{ util.formatDateTime(viewArticle.published_at) || '-' }}</span>
+                </div>
+                <el-alert
+                    v-if="viewArticle.review_comment"
+                    class="hc-mb"
+                    type="warning"
+                    show-icon
+                    :closable="false"
+                    title="审核意见"
+                    :description="viewArticle.review_comment"
+                />
+                <div class="article-view__content" v-text="viewArticle.content || ''"></div>
+            </div>
+        </el-dialog>
     </hc-container>
 </template>
 
@@ -109,7 +134,7 @@ import { categorySer, articleSer } from "@/API/blog/index.js";
 // util
 import util from "@/libs/util.js";
 // store
-import { userState } from "@/store/modules/user.js";
+import { hasPermission } from "@/store/modules/permission.js";
 // router
 const router = useRouter();
 
@@ -177,10 +202,8 @@ const statusOptions = computed(() => {
     }))
 })
 // 当前用户权限
-const currentUserPermissions = computed(() => userState.info?.permissions || [])
 
 // ==================== 权限系统 ======================
-const hasPermission = (permission) => currentUserPermissions.value.includes(permission)
 
 const createPermissionChecker = (article) => {
     const status = article?.status
@@ -288,7 +311,14 @@ const handleStatusChange = async (article, command) => {
 // ==================== 其他方法 ======================
 const handleSelectionChange = (selection) => { selectedArticles.value = selection }
 const getStatusConfig = (status) => STATUS_CONFIG[status] || { text: '未知', type: 'info' }
-const handleViewArticle = (article) => { window.open(`/blog-article-addOrEdit/${article.id}`, '_blank') }
+const viewDialogVisible = ref(false);
+const viewArticle = reactive({});
+
+const handleViewArticle = async (article) => {
+    const res = await articleSer._detail({ id: article.id });
+    Object.assign(viewArticle, res.data || {});
+    viewDialogVisible.value = true;
+};
 
 // 打开审核弹窗：把 result 和 article（含 id、title）一起传
 const showReviewDialog = (article, result) => {
@@ -346,6 +376,33 @@ onMounted(() => {
 </script>
 
 <style lang="scss" scoped>
+.article-view {
+    &__title {
+        margin-bottom: 10px;
+        font-size: 20px;
+        font-weight: 600;
+        color: #303133;
+    }
+
+    &__meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 16px;
+        font-size: 13px;
+        color: #909399;
+    }
+
+    &__content {
+        max-height: 60vh;
+        overflow-y: auto;
+        padding: 16px;
+        border: 1px solid #ebeef5;
+        border-radius: 4px;
+    }
+}
+
 .title-content {
     .text {
         font-weight: 500;

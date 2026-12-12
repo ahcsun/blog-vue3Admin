@@ -28,7 +28,7 @@
           </div>
         </div>
         <!-- 操作按钮 -->
-        <div class="flex-def cross-center" v-if="selectedRole.id === role.id && !role.isCategory">
+        <div class="flex-def cross-center" v-if="selectedRole.id === role.id && !role.isCategory && role.code !== SUPER_ADMIN_CODE">
           <el-tooltip content="编辑角色" placement="top">
             <el-button size="small" text @click.stop="handleEditRole(role)">
               <el-icon>
@@ -50,6 +50,7 @@
 </template>
 
 <script setup>
+import { SUPER_ADMIN_CODE } from "@/constants/role.js";
 import {
   ArrowDown,
   ArrowRight,

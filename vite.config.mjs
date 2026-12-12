@@ -1,19 +1,40 @@
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
-const { resolve } = require("path");
+import Components from "unplugin-vue-components/vite";
+import { ElementPlusResolver } from "unplugin-vue-components/resolvers";
+import { resolve } from "node:path";
 
 // https://vitejs.dev/config/
 export default defineConfig({
-  plugins: [vue()],
+  plugins: [
+    vue(),
+    Components({
+      resolvers: [ElementPlusResolver({ directives: true })],
+    }),
+  ],
   resolve: {
     alias: {
-      "@/": `${resolve(__dirname, "src")}/`,
+      "@/": `${resolve(process.cwd(), "src")}/`,
     },
   },
   css: {
     preprocessorOptions: {
       scss: {
         additionalData: `@import '@/assets/style/public.scss';`,
+      },
+    },
+  },
+  build: {
+    chunkSizeWarningLimit: 1200,
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (!id.includes("node_modules")) return;
+          if (id.includes("element-plus") || id.includes("@element-plus")) return "element-plus";
+          if (id.includes("md-editor-v3")) return "md-editor";
+          if (id.includes("@vue") || id.includes("/vue/") || id.includes("vue-router") || id.includes("vue-i18n")) return "vue-vendor";
+          if (id.includes("lodash") || id.includes("axios") || id.includes("qs") || id.includes("js-cookie") || id.includes("nprogress") || id.includes("hotkeys") || id.includes("better-scroll") || id.includes("fuse.js")) return "vendor";
+        },
       },
     },
   },

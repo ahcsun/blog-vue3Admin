@@ -74,15 +74,6 @@ export const moduleRoutes = [
         component: () => import("@/views/system/log/index.vue"),
       },
       {
-        path: "/backup",
-        name: "backup",
-        meta: {
-          title: "系统备份",
-          auth: true,
-        },
-        component: () => import("@/views/system/backup/index.vue"),
-      },
-      {
         path: "/setting",
         name: "setting",
         meta: {

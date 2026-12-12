@@ -4,11 +4,25 @@ import request from '@/plugins/axios'
  * @description [ sys ] 登陆注销相关
  */
 export const sysAccountService = {
-    login(data) { return request({ url: '/user/login', method: 'post', data }) },
-    register(data) { return request({ url: '/user/register', method: 'post', data }) },
+    getCaptcha() { return request({ url: '/user/captcha', method: 'get' }) },
+    login(data) {
+        return request({
+            url: '/user/login',
+            method: 'post',
+            data,
+        })
+    },
+    register(data) {
+        return request({
+            url: '/user/register',
+            method: 'post',
+            data,
+        })
+    },
     logout() { return request({ url: '/user/logout', method: 'post' }) },
     getInfo() { return request({ url: '/user/userInfo', method: 'get' }) },
-    updatePassword(data) { return request({ url: '/user/password', method: 'put', data }) }
+    updatePassword(data) { return request({ url: '/user/password', method: 'put', data }) },
+    forgotPassword(email) { return request({ url: '/user/forgot-password', method: 'post', data: { email } }) }
 }
 
 /**
@@ -39,10 +53,19 @@ export const sysRoleService = {
  * @description [ sys ] 权限管理
  */
 export const sysPermissionService = {
-    getTree() { return request({ url: '/permission/tree', method: 'get' }) },
-    create(data) { return request({ url: '/permission', method: 'post', data }) },
-    update(id, data) { return request({ url: `/permission/${id}`, method: 'put', data }) },
-    remove(id) { return request({ url: `/permission/${id}`, method: 'delete' }) }
+    // 权限 code 与后端强绑定，权限目录只读
+    getTree() { return request({ url: '/permission/tree', method: 'get' }) }
+}
+
+/**
+ * @description [ sys ] 系统设置 / 日志 / 监控
+ */
+export const sysSystemService = {
+    getSettings() { return request({ url: '/system/settings', method: 'get' }) },
+    saveSettings(data) { return request({ url: '/system/settings', method: 'put', data }) },
+    getLogs(params) { return request({ url: '/system/logs', method: 'get', params }) },
+    clearLogs() { return request({ url: '/system/logs', method: 'delete' }) },
+    getMonitor() { return request({ url: '/system/monitor', method: 'get' }) }
 }
 
 /**
@@ -50,6 +73,6 @@ export const sysPermissionService = {
  */
 export const sysMenuService = {
     async getMainRouter() {
-        return request({ url: `http://localhost:${location.port}/mainMenu/main_router_menu.json` });
+        return request({ url: `${location.origin}/mainMenu/main_router_menu.json` });
     }
 }

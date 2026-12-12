@@ -15,7 +15,7 @@
                 <span class="text-desc hc-ml-5">关闭后文章详情页底部不显示版权声明</span>
             </el-form-item>
             <el-form-item>
-                <el-button type="primary" @click="handleSave">保存</el-button>
+                <el-button v-if="hasPermission('site:setting')" type="primary" @click="handleSave">保存</el-button>
             </el-form-item>
         </el-form>
     </hc-container>
@@ -25,6 +25,8 @@
 import { reactive, ref, onMounted } from 'vue'
 import { ElMessage } from 'element-plus'
 import { settingSer } from '@/API/blog/index.js'
+import { hasPermission } from "@/store/modules/permission.js";
+
 
 const loading = ref(false)
 const form = reactive({ name: '', description: '', keywords: '', showLicense: true })

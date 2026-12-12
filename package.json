@@ -8,8 +8,10 @@
         "preview": "vite preview"
     },
     "dependencies": {
+        "@element-plus/icons-vue": "^1.1.4",
         "axios": "^1.11.0",
         "better-scroll": "^2.4.2",
+        "dayjs": "^1.11.18",
         "element-plus": "2.2.0",
         "fuse.js": "3.4.5",
         "hotkeys-js": "3.6.11",
@@ -25,6 +27,7 @@
     "devDependencies": {
         "@vitejs/plugin-vue": "^4.2.3",
         "sass": "1.58.3",
+        "unplugin-vue-components": "^32.1.0",
         "vite": "^4.4.11"
     }
 }

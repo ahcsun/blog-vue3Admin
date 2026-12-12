@@ -1,6 +1,6 @@
 <template>
     <el-dialog v-model="visibleRef" :title="`审核文章 - ${titleRef}`" width="514px">
-        <el-form :show-message="false" ref="formRef" :model="dataForm" label-width="80px">
+        <el-form ref="formRef" :model="dataForm" label-width="80px">
             <el-form-item label="审核意见">
                 <el-input v-model="dataForm.comment" type="textarea" :rows="4" placeholder="请输入审核意见" />
             </el-form-item>
@@ -62,11 +62,10 @@ const submitForm = async () => {
         // reject  → rejected（已驳回）
         const targetStatus = dataForm.result === 'approve' ? 'published' : 'rejected';
 
-        // TODO：审核意见 comment 后端 Article 模型暂无字段存储，当前只更新状态
-        // 后续要存审核意见，需要在 blog_articles 表加 review_comment 字段
         await articleSer._update({
             id: dataForm.id,
             status: targetStatus,
+            review_comment: dataForm.comment || "",
         });
 
         ElMessage.success(`审核${dataForm.result === 'approve' ? '通过' : '驳回'}成功`);

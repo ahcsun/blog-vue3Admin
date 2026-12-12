@@ -14,12 +14,16 @@
         </el-dropdown-item>
       </el-dropdown-menu>
     </template>
-    <!-- <hc-password-update-dialog v-if="updatePassowrdVisible" ref="updatePassowrd"/> -->
+    <PasswordUpdate v-model:visible="passwordVisible" />
   </el-dropdown>
 </template>
 
 <script setup>
+import { ref } from "vue";
 import { userState, userStore } from "@/store/modules/user.js";
+import PasswordUpdate from "./components/password-update.vue";
+
+const passwordVisible = ref(false);
 
 /**
  * @description 登出
@@ -34,7 +38,7 @@ const logOff = () => {
  * @description 修改密码
  */
 const resetPassword = () => {
-
-}
+  passwordVisible.value = true;
+};
 
 </script>

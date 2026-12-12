@@ -1,6 +1,6 @@
 <template>
   <el-dialog v-model="visibleRef" :title="`${dataForm.id ? '编辑' : isSubcategoryRef ? `在(${parentCategoryNameRef})下添加子分类` : '新增'}`" width="514px">
-    <el-form :show-message="false" ref="formRef" :model="dataForm" :rules="rules" label-width="80px">
+    <el-form ref="formRef" :model="dataForm" :rules="rules" label-width="80px">
       <el-form-item label="名称" prop="name">
         <el-input v-model.trim="dataForm.name" />
       </el-form-item>

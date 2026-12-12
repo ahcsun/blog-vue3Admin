@@ -34,3 +34,9 @@
     border-top: 1px solid #e8e8e8;
   }
 }
+
+// Element Plus 默认会给相邻按钮 12px 间距；
+// el-button-group 内部依靠 -1px 让边框重合，不能被外部覆盖。
+.el-button-group > .el-button + .el-button {
+  margin-left: 0px;
+}

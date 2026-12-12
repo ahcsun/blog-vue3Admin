@@ -1,7 +1,7 @@
 import { readonly, reactive, } from 'vue'
 import util from '@/libs/util.js'
+import staticMenu from '@/menu/index.js'
 import setting from '@/setting.js'
-import staticMenu from "@/menu/index.js"
 
 // 创建默认的相应数据
 const state = reactive({
@@ -104,9 +104,8 @@ function menuToMenu(menuArray, routeNameDict, routePathDict) {
  * @param {Array} menu menu setting
  */
 function headerSet(menu) {
-    // store 赋值
     state.header = [
-        {   
+        {
             id: 'static_index_1',
             name: 'index',
             path: '/index',
