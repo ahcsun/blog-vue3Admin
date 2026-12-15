@@ -175,7 +175,6 @@ const permissions = ref({
 
 // 响应式数据
 const projectTreeRef = ref(null); //项目管理权限实例
-//let roleRequestSeq = 0; // 防止快速切换角色时旧请求回填到新角色
 const defaultExpandedKeys = ref([]); //默认展开的项目管理权限节点
 const selectedPermissions = ref([]); //选中的权限 用户、访问控制、系统
 const selectedRole = ref({}); //选中的角色
@@ -414,29 +413,22 @@ const handleRoleItemClick = async (role) => {
     return;
   }
 
-  // const requestSeq = ++roleRequestSeq;
   selectedRole.value = role;
-  // selectedPermissions.value = [];
 
   try {
     const res = await sysRoleService.getPermissions(role.id);
-    // 快速切换角色时，丢弃旧请求结果，避免写回新的树实例
-    // if (requestSeq !== roleRequestSeq || selectedRole.value.id !== role.id) return;
-
     const codes = res.data || [];
     const projectSet = new Set(collectProjectCodes(permissions.value.project));
     // 用户/访问/系统权限
     selectedPermissions.value = codes.filter(c => !projectSet.has(c));
     // 项目权限回填 el-tree
     await nextTick();
-    // if (requestSeq !== roleRequestSeq) return;
     try {
       projectTreeRef.value?.setCheckedKeys?.(codes.filter(c => projectSet.has(c)));
     } catch (error) {
       // el-tree 在角色切换瞬间可能已卸载，忽略这次回填，下一次选择会重新加载
     }
   } catch (e) {
-    // if (requestSeq !== roleRequestSeq) return;
     console.error('获取角色权限失败:', e);
     selectedPermissions.value = [];
     await nextTick();
@@ -472,16 +464,7 @@ const savePermissions = async () => {
 
   try {
     await sysRoleService.savePermissions(selectedRole.value.id, allCodes);
-    // 以服务端返回的最终权限为准回填，避免“保存成功但界面/实际不一致”
-    // const codes = res.data || [];
-    // const projectSet = new Set(collectProjectCodes(permissions.value.project));
-    // selectedPermissions.value = codes.filter(c => !projectSet.has(c));
-    // await nextTick();
-    // try {
-    //   projectTreeRef.value?.setCheckedKeys?.(codes.filter(c => projectSet.has(c)));
-    // } catch (error) {
-    //   // 忽略组件切换瞬间的引用失效
-    // }
+    
     ElMessage.success('权限保存成功');
   } catch (e) {
     console.error('保存权限失败:', e);

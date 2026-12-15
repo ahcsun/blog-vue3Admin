@@ -87,7 +87,8 @@ router.beforeEach(async (to, from) => {
                 }
                 return { path: redirect };
             } catch (error) {
-                console.error(`%c${error.message}`, 'color: red;');
+                if (error === 401) return;
+                console.error(`%c${error}`, 'color: red;');
                 // 清理登录态并回登录页
                 await userStore.logout();
                 return `/login?redirect=${to.path}`;
@@ -115,12 +116,4 @@ router.afterEach(to => {
     searchStore.set(false);
     // 设置页面标题
     util.title(to.meta.title);
-})
-
-router.onError((error) => {
-    const pattern = /Loading chunk (\d)+ failed/g;
-    const isChunkLoadFailed = error.message.match(pattern);
-    if (isChunkLoadFailed) {
-        location.reload();
-    }
-})
+});

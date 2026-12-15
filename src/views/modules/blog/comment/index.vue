@@ -38,7 +38,7 @@
             </el-table-column>
             <el-table-column label="时间" width="160" align="center">
                 <template #default="{ row }">
-                    {{ row.isArticleParent ? '' : row.created_at }}
+                    {{ row.isArticleParent ? '' : util.formatDateTime(row.created_at) }}
                 </template>
             </el-table-column>
             <el-table-column label="状态" width="90" align="center">
@@ -73,6 +73,7 @@
 <script setup>
 import { ref, reactive, computed, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
+import util from "@/libs/util.js";
 import hcPagination from "../../components/hcPagination.vue"
 import { commentSer } from '@/API/blog/index.js'
 

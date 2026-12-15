@@ -88,7 +88,7 @@
               拍摄时间：{{ util.formatDateTime(photo.taken_at) || '未设置' }}
             </div>
             <div class="photo-card__actions">
-              <el-button size="small" type="primary" @click="editPhoto(photo)">改拍摄时间</el-button>
+              <el-button size="small" type="primary" @click="editPhoto(photo)">编辑</el-button>
               <el-button size="small" type="danger" @click="deletePhoto(photo)">删除</el-button>
             </div>
           </div>

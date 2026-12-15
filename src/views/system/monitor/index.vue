@@ -1,9 +1,9 @@
 <template>
   <hc-container v-loading="loading">
-    <div class="flex-def flex-zBetween hc-mb">
-      <h2 class="page-title">系统监控</h2>
+    <el-row type="flex" align="middle" class="hc-mb">
+      <h2 class="page-title hc-mr-15">系统监控</h2>
       <el-button @click="load">刷新</el-button>
-    </div>
+    </el-row>
 
     <el-row :gutter="16">
       <el-col :span="6">

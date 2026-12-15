@@ -5,6 +5,11 @@ import "@/permission";
 import { userStore } from "@/store/modules/user.js";
 import { menuStore, menuState } from "@/store/modules/menu.js";
 
+// 部署后旧 chunk 被清理导致动态导入失败时，自动刷新页面恢复
+window.addEventListener("vite:preloadError", (event) => {
+  event.preventDefault();
+  window.location.reload();
+});
 
 // 核心插件
 import hcAdmin from "@/plugins/hcAdmin";

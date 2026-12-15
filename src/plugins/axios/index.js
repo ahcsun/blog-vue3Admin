@@ -101,19 +101,19 @@ service.interceptors.response.use(response => {
 
     const data = response.data;
     const msg = Array.isArray(data?.msg) ? data.msg.join('；') : (data?.msg || data?.errorMsg || data?.error || data?.errorInfo?.message || response.statusText || error.message || '请求失败');
-
-    if ([401, 403].includes(response.status)) {
-        ElMessageBox.confirm(msg, '确认退出', {
+    
+    if (response.status === 401) {
+         ElMessageBox.confirm('您的用户信息已过期请重新登录', '确认退出', {
             showCancelButton: false,
             closeOnClickModal: false,
             showClose: false,
             type: 'error'
         }).then(() => {
-            if (response.status === 401) userStore.logout({ skipRequest: true });
+            userStore.logout({ skipRequest: true });
         }).catch((error) => {
             if (error !== 'cancel') console.error('确认退出框异常:', error);
         });
-        return Promise.reject(msg);
+        return Promise.reject(response.status);
     }
 
     errorLog(msg);
