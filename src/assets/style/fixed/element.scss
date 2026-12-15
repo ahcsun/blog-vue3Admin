@@ -40,3 +40,21 @@
 .el-button-group > .el-button + .el-button {
   margin-left: 0px;
 }
+
+.el-button-group>.el-button:not(:last-child) {
+  margin-right: -1px;
+}
+
+.el-button-group>.el-button:first-child {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+
+.el-button-group>.el-button:last-child {
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+
+.el-dropdown .el-dropdown__caret-button::before {
+  content: none !important;
+}

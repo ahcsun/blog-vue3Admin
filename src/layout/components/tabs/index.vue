@@ -6,8 +6,7 @@
           <hc-contextmenu-list :menulist="tagName === '/index' ? contextmenuListIndex : contextmenuList" @rowClick="contextmenuClick" />
         </hc-contextmenu>
         <el-tabs class="hc-multiple-page-control" :model-value="pageState.current" type="card" @tab-click="handleClick" @tab-remove="handleTabRemove">
-          <el-tab-pane v-for="page in pageState.opened" :key="page.fullPath"
-            :label="page.meta.title || $t('layoutTab.noName')" :name="page.fullPath" :closable="isTabClosable(page)" />
+          <el-tab-pane v-for="page in pageState.opened" :key="page.fullPath" :label="page.meta.title || $t('layoutTab.noName')" :name="page.fullPath" :closable="isTabClosable(page)" />
         </el-tabs>
       </div>
     </div>
