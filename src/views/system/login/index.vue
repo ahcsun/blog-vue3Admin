@@ -38,15 +38,15 @@
           </div>
           <!-- 登录表单 -->
           <el-form v-if="activeTab === 'login'" ref="loginFormRef" size="large" label-position="top" :model="loginForm" :rules="loginRules">
-            <el-form-item prop="username">
-              <el-input v-model="loginForm.username" :placeholder="$t('login.form.placeholderUsername')" >
+            <el-form-item prop="email">
+              <el-input v-model="loginForm.email" placeholder="请输入账号" >
                 <template #prepend>
-                  <hc-icon name="user-circle-o" />
+                  <hc-icon name="user-circle-o size15"/>
                 </template>
               </el-input>
             </el-form-item>
             <el-form-item prop="password">
-              <el-input v-model="loginForm.password" type="password" :placeholder="$t('login.form.placeholderPassword')" >
+              <el-input v-model="loginForm.password" type="password" placeholder="请输入密码" >
                 <template #prepend>
                   <hc-icon name="keyboard-o" />
                 </template>
@@ -62,8 +62,7 @@
             <el-button size="large" class="login-button" @click="handleLogin" type="primary" :loading="isLoadingRef">
               {{ $t("login.form.textSubmitButton") }}
             </el-button>
-            <div class="login-options flex-def main-justify cross-center">
-              <el-checkbox v-model="rememberMe">记住我</el-checkbox>
+            <div class="login-options flex-def cross-center">
               <a class="forgot-password" @click="handleForgotPassword">忘记密码？</a>
             </div>
           </el-form>
@@ -72,28 +71,28 @@
             <el-form-item prop="username">
               <el-input v-model="registerForm.username" placeholder="请输入用户名">
                 <template #prepend>
-                  <hc-icon name="user" />
+                  <hc-icon name="user size21" />
                 </template>
               </el-input>
             </el-form-item>
             <el-form-item prop="email">
               <el-input v-model="registerForm.email" placeholder="请输入邮箱">
                 <template #prepend>
-                  <hc-icon name="envelope" />
+                  <hc-icon name="envelope size15" />
                 </template>
               </el-input>
             </el-form-item>
             <el-form-item prop="password">
               <el-input v-model="registerForm.password" type="password" placeholder="请输入密码">
                 <template #prepend>
-                  <hc-icon name="lock" />
+                  <hc-icon name="lock size23" />
                 </template>
               </el-input>
             </el-form-item>
             <el-form-item prop="confirmPassword">
               <el-input v-model="registerForm.confirmPassword" type="password" placeholder="请确认密码">
                 <template #prepend>
-                  <hc-icon name="lock" />
+                  <hc-icon name="lock size23" />
                 </template>
               </el-input>
             </el-form-item>
@@ -128,27 +127,29 @@
 </template>
 
 <script setup>
+import { ElMessage } from 'element-plus';
 import { debounce } from "lodash";
 import { ref, reactive } from "vue";
 import { onBeforeUnmount, onMounted } from "@vue/runtime-core";
 import { useRouter } from "vue-router";
-import { sysAccountService } from "@/API/system.js";
-import { userStore } from "@/store/modules/user.js";
-import util from "@/libs/util.js";
-import { ElMessage } from 'element-plus';
 
-// 响应式数据
-const isLoadingRef = ref(false);
-const activeTab = ref('login');
-const forgotPasswordVisible = ref(false);
-const rememberMe = ref(false);
-const captcha = reactive({ id: "", image: "" });
+import { sysAccountService } from "@/API/system.js";
+import util from "@/libs/util.js";
 
 const router = useRouter();
 
+// 时间显示
+let timer = null;
+const time = ref(util.dateFormat('HH:mm:SS', new Date()));
+
+// 响应式数据
+const activeTab = ref('login');
+const isLoadingRef = ref(false);
+const forgotPasswordVisible = ref(false);
+
 // 表单数据
 const loginForm = reactive({
-  username: "admin@test.com",
+  email: "admin@test.com",
   password: "Abc123!@",
   captchaCode: "",
 });
@@ -161,6 +162,8 @@ const registerForm = reactive({
   captchaCode: "",
 });
 
+const captcha = reactive({ id: "", image: "" });
+
 const forgotForm = reactive({
   email: ""
 });
@@ -170,21 +173,16 @@ const loginFormRef = ref(null);
 const registerFormRef = ref(null);
 const forgotFormRef = ref(null);
 
-// 时间显示
-const time = ref(util.dateFormat('HH:mm:SS', new Date()));
-let timer = null;
-
 // 验证规则
 const loginRules = {
-  username: [
-    { required: true, message: "请输入用户名", trigger: "blur" }
+  email: [
+    { required: true, message: "请输入邮箱", trigger: "blur" },
   ],
   password: [
     { required: true, message: "请输入密码", trigger: "blur" }
   ],
   captchaCode: [
     { required: true, message: "请输入验证码", trigger: "blur" },
-    { min: 4, max: 4, message: "验证码为 4 位", trigger: "blur" }
   ],
 };
 
@@ -245,19 +243,11 @@ const handleLogin = debounce(async () => {
     if (!valid) return;
 
     isLoadingRef.value = true;
-    const { username, password } = loginForm;
 
     await sysAccountService.login({
-      email: username.trim(),
-      password,
+      ...loginForm,
       captchaId: captcha.id,
-      captchaCode: loginForm.captchaCode,
     });
-
-    // 记住我功能
-    if (rememberMe.value) {
-      localStorage.setItem('rememberedUser', username);
-    }
 
     ElMessage.success('登录成功');
     router.replace(router.currentRoute.value.query.redirect || "/");
@@ -282,12 +272,8 @@ const handleRegister = debounce(async () => {
 
     // 调用注册API，带验证码
     await sysAccountService.register({
-      username: registerForm.username,
-      email: registerForm.email,
-      password: registerForm.password,
-      confirmPassword: registerForm.confirmPassword,
+      ...registerForm,
       captchaId: captcha.id,
-      captchaCode: registerForm.captchaCode,
     });
 
     ElMessage.success('注册成功，请登录');
@@ -351,13 +337,6 @@ const refreshTime = () => {
 onMounted(() => {
   loadCaptcha();
   timer = setInterval(refreshTime, 1000);
-
-  // 检查是否有记住的用户名
-  const rememberedUser = localStorage.getItem('rememberedUser');
-  if (rememberedUser) {
-    loginForm.username = rememberedUser;
-    rememberMe.value = true;
-  }
 });
 
 onBeforeUnmount(() => {
@@ -588,8 +567,10 @@ onBeforeUnmount(() => {
 
       // 登录选项
       .login-options {
+        margin-top: 10px;
         margin-bottom: 20px;
         font-size: 14px;
+        justify-content: flex-end;
         .forgot-password {
           color: #1890ff;
           cursor: pointer;
@@ -608,5 +589,18 @@ onBeforeUnmount(() => {
 
     }
   }
+
+  .size15 {
+  font-size: 15px;
+  }
+
+  .size21 {
+    font-size: 21px;
+  }
+
+  .size23 {
+    font-size: 23px;
+  }
+  
 }
 </style>
