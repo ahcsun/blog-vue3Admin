@@ -1,5 +1,5 @@
 import axios from 'axios'
-import { ElMessage, ElMessageBox } from 'element-plus'
+import { ElMessage, ElNotification } from 'element-plus'
 import { isPlainObject } from 'lodash'
 import qs from 'qs'
 import router from "@/router";
@@ -101,15 +101,14 @@ service.interceptors.response.use(response => {
 
     const data = response.data;
     const msg = Array.isArray(data?.msg) ? data.msg.join('；') : (data?.msg || data?.errorMsg || data?.error || data?.errorInfo?.message || response.statusText || error.message || '请求失败');
-    
+
     if (response.status === 401) {
-        ElMessageBox.alert('您的用户信息已过期，请重新登录', '提示', {
+        ElNotification({
+            title: '登录已过期',
+            message: '您的用户信息已过期，请重新登录',
             type: 'warning',
-            confirmButtonText: '确定',
-        }).then(() => {
-            // 点击确定后的操作
-            userStore.logout({ skipRequest: true, redirect: router.currentRoute.value.fullPath });
         });
+        userStore.logout({ skipRequest: true, redirect: router.currentRoute.value.fullPath });
         return Promise.reject(response.status);
     }
 
