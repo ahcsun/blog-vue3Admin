@@ -23,7 +23,7 @@ export const userState = readonly(state);
  * @param {Object} payload confirm {Boolean} 是否需要确认
  * @param {Object} payload skipRequest {Boolean} 401 场景跳过注销请求，避免二次 401
  */
-function logout({ confirm = false, skipRequest = false } = {}) {
+function logout({ confirm = false, skipRequest = false, redirect } = {}) {
   async function doLogout() {
     if (!skipRequest) {
       try {
@@ -40,7 +40,7 @@ function logout({ confirm = false, skipRequest = false } = {}) {
     // 清空权限数据
     clearMenuRoles();
     // 跳转路由
-    router.push({ name: "login" });
+    router.push({ name: "login", query: { redirect } });
   }
   // 判断是否需要确认
   if (confirm) {
@@ -57,7 +57,7 @@ function logout({ confirm = false, skipRequest = false } = {}) {
         ElMessage({ message: "取消注销操作" });
       });
   } else {
-    doLogout();
+    return doLogout();
   }
 }
 

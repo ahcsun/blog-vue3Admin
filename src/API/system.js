@@ -73,6 +73,7 @@ export const sysSystemService = {
  */
 export const sysMenuService = {
     async getMainRouter() {
-        return request({ url: `${location.origin}/mainMenu/main_router_menu.json` });
+        // return request({ url: `${location.origin}/mainMenu/main_router_menu.json` });
+        return request({ url: '/menu', method: 'get' })
     }
 }

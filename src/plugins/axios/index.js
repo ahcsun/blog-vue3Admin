@@ -2,12 +2,12 @@ import axios from 'axios'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { isPlainObject } from 'lodash'
 import qs from 'qs'
+import router from "@/router";
 import util from '@/libs/util.js'
 import { ADMIN_CSRF_COOKIE } from '@/libs/auth.js'
 import { ADMIN_CLIENT_HEADER, ADMIN_CLIENT_VALUE } from '@/constants/auth.js'
-import { pushToken } from '@/store/modules/permission'
-
 import { userStore } from '@/store/modules/user'
+import { pushToken } from '@/store/modules/permission'
 
 // 记录和显示错误
 function errorLog(info = '') {
@@ -103,15 +103,12 @@ service.interceptors.response.use(response => {
     const msg = Array.isArray(data?.msg) ? data.msg.join('；') : (data?.msg || data?.errorMsg || data?.error || data?.errorInfo?.message || response.statusText || error.message || '请求失败');
     
     if (response.status === 401) {
-         ElMessageBox.confirm('您的用户信息已过期请重新登录', '确认退出', {
-            showCancelButton: false,
-            closeOnClickModal: false,
-            showClose: false,
-            type: 'error'
+        ElMessageBox.alert('您的用户信息已过期，请重新登录', '提示', {
+            type: 'warning',
+            confirmButtonText: '确定',
         }).then(() => {
-            userStore.logout({ skipRequest: true });
-        }).catch((error) => {
-            if (error !== 'cancel') console.error('确认退出框异常:', error);
+            // 点击确定后的操作
+            userStore.logout({ skipRequest: true, redirect: router.currentRoute.value.fullPath });
         });
         return Promise.reject(response.status);
     }

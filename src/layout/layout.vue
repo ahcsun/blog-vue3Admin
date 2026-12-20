@@ -81,12 +81,14 @@ import hcTabs from "./components/tabs/index.vue";
 import hcPanelSearch from './components/panel-search/index.vue';
 // store
 import { menuState, menuStore } from "@/store/modules/menu.js";
+import { userStore } from '@/store/modules/user';
 import { hasPermission } from "@/store/modules/permission.js";
 import { pageState } from "@/store/modules/page.js";
 import { themeStore } from "@/store/modules/theme.js";
 import { grayState } from "@/store/modules/gray.js";
 import { tranState } from "@/store/modules/transtion.js";
 //service
+import { sysAccountService } from '@/API/system.js';
 // mixins
 import { useSearch } from './mixins/search.js'
 
@@ -110,7 +112,12 @@ const keepAlive = computed(() => pageState.keepAlive),
     };
 });
 
+// 菜单初始化时取一次用户信息
+const getUserInfo = async () => {
+  userStore.set((await sysAccountService.getInfo()).data || {});
+};
 
+getUserInfo();
 </script>
 
 <style lang="scss">
