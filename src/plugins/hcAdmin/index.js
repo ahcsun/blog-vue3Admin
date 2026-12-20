@@ -1,6 +1,8 @@
-// ElMessage / ElMessageBox 是显式函数调用，按需组件解析不会自动带样式
+// ElMessage / ElMessageBox / ElNotification 是显式函数调用，按需组件解析不会自动带样式
 import "element-plus/es/components/message/style/css";
 import "element-plus/es/components/message-box/style/css";
+import 'element-plus/es/components/notification/style/css'
+
 // v-loading 指令显式注册，避免按需解析遗漏
 import { ElLoading } from "element-plus";
 
