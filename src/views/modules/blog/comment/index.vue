@@ -3,7 +3,7 @@
         <el-row type="flex" class="hc-mb row-form-search" justify="space-between" align="middle">
             <div>
                 <label>关键词</label>
-                <el-input v-model.trim="dataForm.keyword" placeholder="内容或用户名" class="input hc-mr-15" clearable />
+                <el-input v-model.trim="dataForm.keyword" placeholder="评论内容" class="input hc-mr-15" clearable />
                 <label>状态</label>
                 <el-select v-model="dataForm.status" placeholder="全部" clearable class="hc-mr-15" style="width: 120px;">
                     <el-option label="待审核" value="pending" />
