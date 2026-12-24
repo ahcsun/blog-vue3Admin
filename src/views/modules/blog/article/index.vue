@@ -134,6 +134,7 @@ import { categorySer, articleSer } from "@/API/blog/index.js";
 // util
 import util from "@/libs/util.js";
 // store
+import { userState } from "@/store/modules/user";
 import { hasPermission } from "@/store/modules/permission.js";
 // router
 const router = useRouter();
@@ -201,20 +202,22 @@ const statusOptions = computed(() => {
         label: config.text
     }))
 })
-// 当前用户权限
 
 // ==================== 权限系统 ======================
+// 判断当前用户是否是文章作者
+const isOwner = (article) => Number(userState.info?.id) === Number(article?.user_id);
 
 const createPermissionChecker = (article) => {
     const status = article?.status
+    const owner = isOwner(article)
     return {
-        canEdit: hasPermission('content:update') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(status),
-        canSubmit: (hasPermission('content:create') || hasPermission('content:update')) && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(status),
-        canWithdraw: hasPermission('content:update') && [ARTICLE_STATUS.PENDING, ARTICLE_STATUS.REVIEWING].includes(status),
+        canEdit: hasPermission('content:update') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(status) && owner,
+        canSubmit: (hasPermission('content:create') || hasPermission('content:update')) && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(status) && owner,
+        canWithdraw: hasPermission('content:update') && [ARTICLE_STATUS.PENDING, ARTICLE_STATUS.REVIEWING].includes(status) && owner,
         canStartReview: hasPermission('content:review') && status === ARTICLE_STATUS.PENDING,
         canApprove: hasPermission('content:review') && status === ARTICLE_STATUS.REVIEWING,
         canReject: hasPermission('content:review') && status === ARTICLE_STATUS.REVIEWING,
-        canPublish: hasPermission('content:publish') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.PENDING, ARTICLE_STATUS.REVIEWING].includes(status),
+        canPublish: hasPermission('content:publish') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.PENDING].includes(status),
         canUnpublish: hasPermission('content:publish') && status === ARTICLE_STATUS.PUBLISHED,
         canDelete: hasPermission('content:delete') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(status)
     }

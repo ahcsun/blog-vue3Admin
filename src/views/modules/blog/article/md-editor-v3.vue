@@ -65,13 +65,10 @@
                 <!-- 保存草稿按钮 -->
                 <el-button type="primary" @click="handleSaveDraft" v-if="canSaveDraft">{{ saveDraftText }}</el-button>
                 <!-- 提交审核按钮 -->
-                <el-button type="primary" @click="submitForm('pending')" v-if="showSubmitButton">{{ submitButtonText
-                }}</el-button>
+                <el-button type="primary" @click="submitForm('pending')" v-if="showSubmitButton">{{ submitButtonText }}</el-button>
                 <!-- 发布按钮 -->
-                <el-button type="primary" plain @click="submitForm('published')" v-if="showPublishButton">{{
-                    publishButtonText
-                }}</el-button>
-                <el-button @click="resetForm('dataForm')">重置</el-button>
+                <el-button type="primary" plain @click="submitForm('published')" v-if="showPublishButton">{{ publishButtonText }}</el-button>
+                <el-button v-if="!props.id" @click="resetForm('dataForm')">重置</el-button>
             </el-row>
         </template>
     </hc-container>
@@ -327,18 +324,21 @@ const publishButtonText = computed(() => !props.id ? '创建并发布' : '立即
 // 按钮显示控制
 const canSaveDraft = computed(() => {
     if (!props.id) return hasPermission('content:create')
-    return hasPermission('content:update') && [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)
+    // 保存草稿：只对草稿状态显示
+    return hasPermission('content:update') && dataForm.status === ARTICLE_STATUS.DRAFT
 })
 const showSubmitButton = computed(() => {
     const has = hasPermission('content:create') || hasPermission('content:update')
     if (!has) return false
     if (!props.id) return true
+    // 提交审核：草稿和已驳回都显示
     return [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)
 })
 const showPublishButton = computed(() => {
     if (!hasPermission('content:publish')) return false
     if (!props.id) return true
-    return [ARTICLE_STATUS.DRAFT, ARTICLE_STATUS.REJECTED].includes(dataForm.status)
+    // 立即发布：只对草稿状态显示
+    return dataForm.status === ARTICLE_STATUS.DRAFT
 })
 
 // 获取二次确认文案
