@@ -25,7 +25,7 @@
         <div class="page-login--content-main">
           <!-- logo -->
           <div class="page-login-logo">
-            <img src="./image/logo01.png" alt="hc" />
+            <img src="./image/logo02.png" alt="hc" />
           </div>
           <!-- 登录/注册切换 -->
           <div class="login-tabs flex-def">

@@ -2,13 +2,13 @@
     <hc-container v-loading="isLoadingRef">
         <el-form ref="formRef" :model="dataForm" :rules="rules" label-width="120px">
             <el-alert
-              v-if="dataForm.review_comment"
+              v-if="reviewComment"
               class="hc-mb"
               type="warning"
               show-icon
               :closable="false"
               title="审核意见"
-              :description="dataForm.review_comment"
+              :description="reviewComment"
             />
             <el-form-item label="文章标题" prop="title">
                 <el-input v-model="dataForm.title" placeholder="请输入文章标题" />
@@ -125,6 +125,9 @@ const STATUS_CONFIG = {
     [ARTICLE_STATUS.REJECTED]: { text: '已驳回', type: 'danger', tip: '文章审核被驳回，请修改后重新提交' }
 }
 
+// 审核意见
+const reviewComment = ref('');
+
 // 表单数据
 let dataForm = reactive({
     id: null,
@@ -158,9 +161,7 @@ const formRef = ref(null),
 const fileType = ["png", "gif", "jpg", "jpeg"];
 
 // 获取分类列表
-// 修复 1：后端 CategoryService.list 返回平铺数组，需要转成树形 el-tree-select 才展得开
 const getCategoryList = async () => {
-    isLoadingRef.value = true;
     const res = await categorySer._getData();
     const flat = res.data || [];
     const buildTree = (categories, parentId = null) => {
@@ -176,28 +177,31 @@ const getCategoryList = async () => {
             .sort((a, b) => a.sort_order - b.sort_order)
     }
     categoryListRef.value = buildTree(flat);
-    isLoadingRef.value = false;
+}
+// 编辑时根据 id 查详情回填
+const getArticleDetailById = async (id) => {
+    const res = await articleSer._detail({ id });
+    if (!res || !res.data) return;
+    for (var key of Object.keys(res.data)) {
+        if (dataForm.hasOwnProperty(key)) dataForm[key] = res.data[key];
+    }
+    // 审核意见单独回填到 reviewComment，用于页面顶部显示
+    reviewComment.value = res.data.review_comment || '';
 }
 
-// 编辑时根据 id 查详情回填
-const getArticleDetailById = (id) => {
+// 初始化：详情 + 分类并行请求，try/finally 保证 isLoadingRef 一定被重置
+const init = async () => {
     isLoadingRef.value = true;
-    articleSer._detail({ id }).then((res) => {
-        if (!res || !res.data) return;
-        for (var key of Object.keys(res.data)) {
-            if (dataForm.hasOwnProperty(key)) dataForm[key] = res.data[key];
-        }
+    try {
+        await Promise.all([getCategoryList(), props.id ? getArticleDetailById(props.id) : Promise.resolve()]);
+    } catch (e) {
+        console.error('初始化失败:', e);
+    } finally {
         isLoadingRef.value = false;
-    });
+    }
 };
 
-if (props.id) {
-    getArticleDetailById(props.id);
-} else {
-    dataForm.id = null;
-}
-
-getCategoryList();
+init();
 
 // ===== 编辑器内图片上传（走七牛）=====
 const onUploadImg = async (files, callback) => {
@@ -265,6 +269,7 @@ const removeCoverImage = () => {
 
 // 执行提交
 const performSubmit = async (targetStatus) => {
+    const originalStatus = dataForm.status;
     try {
         // 1. 上传封面（若有新图）
         let imageUrl = dataForm.img_url;
@@ -281,6 +286,8 @@ const performSubmit = async (targetStatus) => {
         await (id ? articleSer._update(dataForm) : articleSer._create(dataForm));
         ElMessage.success(`${id ? '更新' : '创建'}成功`);
     } catch (error) {
+        // 提交失败回滚 status，避免页面显示"已发布"但实际还是草稿
+        dataForm.status = originalStatus;
         if (error !== 'cancel') console.log('提交失败:', error);
     }
 }
@@ -371,8 +378,9 @@ const getStatusTips = () => STATUS_CONFIG[dataForm.status]?.tip || ''
 const resetForm = () => {
     Object.assign(dataForm, {
         id: null, title: '', description: '', content: '', seo_keyword: '', img_url: '',
-        category_id: null, status: ARTICLE_STATUS.DRAFT, sort_order: 1, comment_switch: 1, review_comment: ''
+        category_id: null, status: ARTICLE_STATUS.DRAFT, sort_order: 1, comment_switch: 1
     });
+    reviewComment.value = '';
     fileObj = null;
     formRef.value?.resetFields();
 }
